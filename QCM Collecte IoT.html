@@ -1,0 +1,353 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>QCM Collecte IoT</title>
+<meta name="claude:search" content="Site de révision en QCM pour le cours Collecte et traitement de données IoT : 77 questions en français sur les systèmes embarqués, UART/SPI/I2C, LoRa, OSI, CoAP, MQTT et l'énergie. Correction immédiate, score par partie et reprise des erreurs. Style terminal sombre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Layout: une colonne étroite façon terminal, un écran à la fois (accueil, question, résultat). */
+:root{
+  --bg:#0d1417; --panel:#141d21; --line:#243238; --fg:#dbe6e8; --muted:#8aa0a6;
+  --accent:#5fd0c4; --accent-ink:#06201d; --ok:#5fd18a; --ok-bg:#12281d; --bad:#ff7a70; --bad-bg:#2c1716;
+  --display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f3f7f7; --panel:#ffffff; --line:#cfdcde; --fg:#13262a; --muted:#52696f;
+  --accent:#0d7a70; --accent-ink:#ffffff; --ok:#17783f; --ok-bg:#e2f4e9; --bad:#b3261e; --bad-bg:#fbe7e5; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f3f7f7; --panel:#ffffff; --line:#cfdcde; --fg:#13262a; --muted:#52696f;
+  --accent:#0d7a70; --accent-ink:#ffffff; --ok:#17783f; --ok-bg:#e2f4e9; --bad:#b3261e; --bad-bg:#fbe7e5; color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);
+  padding-block:1.5rem 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:720px;margin:0 auto;display:grid;gap:1.25rem}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.25}
+h1{font-size:1.6rem}
+h2{font-size:1.15rem}
+.prompt{font-family:var(--display);color:var(--muted);font-size:.85rem;letter-spacing:.02em}
+.prompt b{color:var(--accent);font-weight:600}
+.lead{color:var(--muted);margin:0;max-width:65ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1rem}
+.parts{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+.parts label{display:flex;gap:.75rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:4px;cursor:pointer;min-width:0}
+.parts label:hover{border-color:var(--accent)}
+.parts input{margin-top:.3rem;accent-color:var(--accent);flex:none}
+.parts .t{flex:1;min-width:0}
+.parts .n{font-family:var(--display);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.opts{display:flex;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.92rem}
+.opts label{display:flex;gap:.45rem;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--accent)}
+button{font:600 .95rem var(--display);border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:.65rem 1rem;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.link{border:0;background:none;color:var(--muted);padding:.4rem .2rem;font-weight:400;text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--display);font-size:.8rem;color:var(--muted)}
+.qtext{font-size:1.2rem;font-weight:500;line-height:1.4;margin:0;text-wrap:balance}
+.choices{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+.choice{display:flex;gap:.8rem;align-items:flex-start;width:100%;text-align:left;font:400 1rem/1.45 var(--body);padding:.75rem .85rem;min-width:0}
+.choice .l{font-family:var(--display);font-weight:700;color:var(--accent);flex:none;width:1.2rem}
+.choice span:last-child{min-width:0;overflow-wrap:anywhere}
+.choice.ok{background:var(--ok-bg);border-color:var(--ok)}
+.choice.ok .l{color:var(--ok)}
+.choice.bad{background:var(--bad-bg);border-color:var(--bad)}
+.choice.bad .l{color:var(--bad)}
+.choice:disabled{cursor:default;color:var(--fg);opacity:1}
+.verdict{font-family:var(--display);font-size:.9rem;min-height:1.4em}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.score{font-family:var(--display);font-size:3rem;font-weight:700;color:var(--accent);line-height:1}
+.breakdown{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+.breakdown li{display:grid;gap:.25rem}
+.breakdown .h{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem;min-width:0}
+.breakdown .h span:first-child{min-width:0}
+.breakdown .h span:last-child{font-family:var(--display);white-space:nowrap}
+.errs{display:grid;gap:.75rem;margin:0;padding:0;list-style:none}
+.errs li{border-left:3px solid var(--bad);padding:.2rem 0 .2rem .8rem}
+.errs .q{margin:0 0 .25rem;font-weight:500}
+.errs .a{margin:0;font-size:.92rem;color:var(--muted)}
+.errs .a b{color:var(--ok);font-weight:600}
+.kbd{font-family:var(--display);font-size:.75rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<main>
+  <header>
+    <div class="prompt"><b>$</b> qcm --cours collecte-traitement-iot</div>
+    <h1>Collecte et traitement de données IoT</h1>
+  </header>
+
+  <section id="home" class="panel" style="display:grid;gap:1rem">
+    <p class="lead">77 questions, une seule bonne réponse chacune. Choisis les parties à réviser, réponds, et la correction s'affiche tout de suite.</p>
+    <ul class="parts" id="parts"></ul>
+    <div class="opts">
+      <label><input type="checkbox" id="shuffle" checked> Mélanger les questions</label>
+      <button class="link" type="button" id="toggleAll">Tout cocher / décocher</button>
+    </div>
+    <div class="row">
+      <button class="primary" type="button" id="start">Commencer</button>
+      <span class="kbd" id="count"></span>
+    </div>
+  </section>
+
+  <section id="quiz" hidden style="display:grid;gap:1rem">
+    <div class="meta"><span id="qpart"></span><span id="qcount"></span><span id="qscore"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="panel" style="display:grid;gap:1rem">
+      <p class="qtext" id="qtext"></p>
+      <ul class="choices" id="choices"></ul>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="row">
+        <button class="primary" type="button" id="next" hidden>Suivante</button>
+        <button class="link" type="button" id="quit">Arrêter</button>
+        <span class="kbd">Touches A à D pour répondre, Entrée pour continuer</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden style="display:grid;gap:1.25rem">
+    <div class="panel" style="display:grid;gap:.75rem">
+      <div class="prompt"><b>$</b> résultat</div>
+      <div class="score" id="rscore"></div>
+      <p class="lead" id="rmsg"></p>
+      <div class="row">
+        <button class="primary" type="button" id="retryWrong">Refaire mes erreurs</button>
+        <button type="button" id="again">Retour à l'accueil</button>
+      </div>
+    </div>
+    <div class="panel" style="display:grid;gap:.75rem">
+      <h2>Par partie</h2>
+      <ul class="breakdown" id="breakdown"></ul>
+    </div>
+    <div class="panel" style="display:grid;gap:.75rem" id="errPanel">
+      <h2>À revoir</h2>
+      <ul class="errs" id="errs"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+const PARTS=[
+ "Systèmes embarqués et composants matériels",
+ "Interfaces de communication et périphériques",
+ "Capteurs, actionneurs et communication LoRa",
+ "RSSI et protocoles réseau",
+ "CoAP et middlewares IoT",
+ "MQTT et architecture de communication",
+ "Consommation énergétique des réseaux IoT"
+];
+// [partie, question, [A,B,C,D], index de la bonne réponse]
+const Q=[
+[0,"Quelle est la principale caractéristique d’un système embarqué ?",["C’est un ordinateur généraliste destiné à plusieurs utilisateurs.","Il fait partie d’un système plus vaste et réalise une tâche spécifique.","Il fonctionne obligatoirement avec Windows ou Linux.","Il est toujours connecté à Internet."],1],
+[0,"Parmi les caractéristiques suivantes, laquelle correspond à un système embarqué ?",["Une interaction utilisateur permanente.","Une consommation énergétique toujours élevée.","Une exécution spécifique, stable et fiable.","Une capacité de stockage illimitée."],2],
+[0,"Quelle différence distingue principalement un microprocesseur d’un microcontrôleur ?",["Le microcontrôleur possède généralement une mémoire et des périphériques intégrés.","Le microprocesseur consomme toujours moins d’énergie.","Le microcontrôleur nécessite obligatoirement un système d’exploitation.","Le microprocesseur ne peut pas exécuter de programme."],0],
+[0,"Quel type de système embarqué peut utiliser un FPGA ou un SoC multicœur ?",["Un système simple 8 bits sans OS.","Un système multicœur à hautes performances.","Un système analogique sans processeur.","Un système uniquement destiné à la communication UART."],1],
+[0,"Lequel de ces éléments est considéré comme un périphérique essentiel d’un microcontrôleur ?",["Accélérateur graphique.","Ethernet.","Convertisseur analogique-numérique (ADC).","USB."],2],
+[0,"À quoi sert une broche GPIO ?",["À stocker les données du programme.","À fournir une entrée ou une sortie configurable par logiciel.","À connecter obligatoirement un câble Ethernet.","À convertir automatiquement tous les signaux en Wi-Fi."],1],
+[0,"Une GPIO configurée en sortie numérique peut :",["Fournir un état logique 0 ou 1.","Mesurer directement une température.","Convertir un signal analogique en numérique.","Recevoir uniquement des données série."],0],
+[0,"Quel est l’objectif d’un convertisseur analogique-numérique (CAN/ADC) ?",["Transformer un signal numérique en signal analogique.","Transformer un signal analogique continu en valeurs numériques discrètes.","Augmenter la puissance d’un signal radio.","Convertir des données série en données parallèles."],1],
+[0,"Pourquoi les microcontrôleurs utilisent-ils des signaux numériques ?",["Parce qu’ils ne peuvent traiter que des valeurs numériques discrètes.","Parce que les signaux analogiques n’existent pas dans la nature.","Parce que les signaux numériques sont toujours continus.","Parce que les signaux numériques ne nécessitent aucune mémoire."],0],
+[0,"Quelle affirmation concernant le choix d’un microcontrôleur est correcte ?",["Tous les microcontrôleurs ont le même brochage.","Le choix dépend des besoins de l’application, des fonctionnalités, des protocoles et de l’énergie.","Arduino possède toujours plus de fonctionnalités que STM32.","Le nombre de broches n’a aucune importance."],1],
+
+[1,"Que signifie UART ?",["Universal Analog Radio Transmission.","Universal Asynchronous Receiver-Transmitter.","Unified Automatic Routing Technology.","Universal Addressable Radio Transfer."],1],
+[1,"Quelle caractéristique définit la communication UART ?",["Elle nécessite quatre fils et une horloge commune.","Elle est asynchrone et utilise généralement deux fils de communication.","Elle utilise obligatoirement un broker.","Elle est réservée aux communications sans fil."],1],
+[1,"Pourquoi dit-on que l’UART est une communication asynchrone ?",["Parce que les deux appareils utilisent une horloge commune.","Parce qu’elle ne nécessite pas de signal d’horloge commun.","Parce qu’elle ne transmet pas de bits.","Parce qu’elle utilise une adresse IP."],1],
+[1,"Combien de fils de communication sont nécessaires pour le SPI selon le cours ?",["2 fils.","3 fils.","4 fils.","8 fils."],2],
+[1,"Quelle caractéristique correspond au protocole SPI ?",["Communication synchrone avec adressage matériel.","Communication asynchrone avec deux fils uniquement.","Communication exclusivement sans fil.","Communication utilisant obligatoirement TCP/IP."],0],
+[1,"Quelle fréquence d’horloge maximale est mentionnée pour le SPI dans le cours ?",["1 MHz.","10 MHz.","50 MHz.","300 MHz."],1],
+[1,"Quelles sont les deux lignes utilisées par I2C ?",["TX et RX.","SDA et SCL.","MOSI et MISO.","USB et Ethernet."],1],
+[1,"Pourquoi I2C est-il adapté à la connexion de plusieurs capteurs ?",["Parce qu’il utilise un bus adressable.","Parce qu’il nécessite un câble différent pour chaque capteur.","Parce qu’il fonctionne sans maître.","Parce qu’il utilise une connexion Bluetooth."],0],
+[1,"Quel est le rôle d’un timer dans un microcontrôleur ?",["Mesurer la température.","Compter le temps et déclencher des événements à intervalles définis.","Convertir les données analogiques en numériques.","Augmenter la portée radio."],1],
+[1,"Qu’est-ce qu’une interruption ?",["Un arrêt définitif du processeur.","Un signal demandant au processeur de suspendre temporairement son programme pour traiter un événement.","Une erreur qui détruit les données en mémoire.","Une méthode de communication entre deux serveurs."],1],
+[1,"Quel événement peut déclencher une interruption ?",["L’appui sur un bouton.","La disponibilité de nouvelles données provenant d’un capteur.","L’arrivée à une valeur prédéfinie d’un timer.","Toutes les réponses précédentes."],3],
+[1,"Quel est l’avantage des interruptions dans un système IoT ?",["Elles obligent le processeur à fonctionner en permanence.","Elles permettent une exécution basée sur les événements et peuvent réduire la consommation énergétique.","Elles suppriment la nécessité de capteurs.","Elles augmentent automatiquement le débit réseau."],1],
+
+[2,"Quels axes sont mesurés par un accéléromètre présenté dans le cours ?",["A, B et C.","X, Y et Z.","TX et RX.","SDA et SCL."],1],
+[2,"Quelle interface est utilisée par les capteurs d’accélération, de température/humidité et de lumière présentés dans le cours ?",["UART.","Ethernet.","I2C.","USB."],2],
+[2,"Quelle grandeur mesure un capteur de lumière ?",["La pression en bar.","L’éclairement en lux.","La vitesse en km/h.","La fréquence en MHz."],1],
+[2,"Quel est le rôle d’un actionneur ?",["Mesurer une grandeur physique.","Transformer une commande en action physique.","Stocker les données du réseau.","Transmettre uniquement des données TCP."],1],
+[2,"Quelle caractéristique correspond à la LED WS2812B-2020 présentée dans le cours ?",["LED RGB adressable 24 bits.","Capteur de température analogique.","Module radio LoRa.","Convertisseur analogique-numérique."],0],
+[2,"Quel composant radio est utilisé dans le module RFM95W LoRa ?",["ESP8266.","SX1276.","ATMega328pb.","MCP73831."],1],
+[2,"Quelle interface utilise le module radio RFM95W pour communiquer avec le microcontrôleur ?",["SPI.","UART.","Ethernet.","USB."],0],
+[2,"Quelle consommation de courant est indiquée pour le RFM95W pendant une émission à 20 dBm ?",["5 mA.","30 mA.","100 mA.","300 mA."],2],
+[2,"Quel microcontrôleur équipe la carte de développement UCA21 ?",["STM32.","ATMega328pb.","ESP32.","SX1276."],1],
+[2,"Quelle est la consommation annoncée en mode veille optimisé de la carte UCA21 ?",["5 µA.","5 mA.","50 mA.","100 mA."],0],
+
+[3,"Que signifie RSSI ?",["Radio Signal System Internet.","Received Signal Strength Indication.","Received Serial Signal Interface.","Radio Sensor Security Indicator."],1],
+[3,"Dans quelle unité le RSSI est-il mesuré ?",["Volt.","Watt.","dBm.","Hertz."],2],
+[3,"Quelle valeur RSSI indique le signal le plus fort ?",["−120 dBm.","−90 dBm.","−60 dBm.","−30 dBm."],3],
+[3,"Quelle est la valeur RSSI minimale typique mentionnée pour LoRa ?",["−30 dBm.","−60 dBm.","−90 dBm.","−120 dBm."],3],
+[3,"Quel est l’objectif principal du modèle OSI ?",["Augmenter la puissance des signaux radio.","Normaliser les fonctions de communication en différentes couches afin de favoriser l’interopérabilité.","Remplacer tous les protocoles réseau par TCP.","Réduire uniquement la consommation des capteurs."],1],
+[3,"Combien de couches comporte le modèle OSI ?",["4.","5.","6.","7."],3],
+[3,"À quelle couche OSI appartiennent TCP et UDP ?",["Couche 2 – Liaison de données.","Couche 3 – Réseau.","Couche 4 – Transport.","Couche 7 – Application."],2],
+[3,"À quelle couche appartient HTTP ?",["Application.","Transport.","Réseau.","Physique."],0],
+[3,"Quel protocole est associé à la couche réseau ?",["TCP.","IPv4.","HTTP.","Ethernet."],1],
+[3,"Quelle caractéristique de TCP/IP est soulignée dans le cours ?",["Il nécessite une gestion centrale permanente.","Il peut récupérer automatiquement après la défaillance d’un périphérique.","Il fonctionne uniquement sur les réseaux LoRaWAN.","Il ne permet pas l’interconnexion de systèmes."],1],
+
+[4,"Pourquoi CoAP a-t-il été conçu ?",["Pour les ordinateurs de bureau à hautes performances.","Pour les nœuds et réseaux contraints de l’Internet des objets.","Pour remplacer les capteurs analogiques.","Pour transmettre uniquement des fichiers vidéo."],1],
+[4,"Quel protocole de transport CoAP utilise-t-il généralement selon le cours ?",["TCP.","UDP.","FTP.","SMTP."],1],
+[4,"Quel modèle CoAP partage-t-il avec HTTP ?",["Client-serveur uniquement sans ressources.","REST.","Publication-abonnement.","Pair-à-pair exclusivement."],1],
+[4,"Quelles méthodes permettent au client d’accéder aux ressources CoAP ?",["GET, PUT, POST et DELETE.","PING, TRACE, CONNECT et SMTP.","SEND, RECEIVE, OPEN et CLOSE.","SUBSCRIBE, PUBLISH, UNSUBSCRIBE et PING."],0],
+[4,"Quelle est la taille de l’en-tête fixe CoAP mentionnée dans le cours ?",["2 octets.","4 octets.","8 octets.","16 octets."],1],
+[4,"Qu’est-ce qu’un middleware dans une architecture IoT ?",["Une couche matérielle située au-dessus des capteurs.","Une couche logicielle située entre les applications et les couches inférieures.","Un type de batterie.","Un protocole radio."],1],
+[4,"Quel est le rôle principal d’un middleware IoT ?",["Remplacer tous les capteurs.","Faciliter l’intégration, l’interopérabilité et la gestion des appareils, plateformes et applications.","Augmenter la tension électrique des nœuds.","Convertir tous les protocoles en Wi-Fi."],1],
+[4,"Laquelle de ces propositions est une classe de middleware ?",["Orienté services.","Orienté bases de données.","Événementiel.","Toutes les réponses précédentes."],3],
+[4,"Pourquoi le cours indique-t-il qu’il n’existe pas de middleware idéal ?",["Parce que les objets connectés utilisent des matériels et protocoles trop différents.","Parce que tous les objets utilisent exactement le même protocole.","Parce que les middlewares ne fonctionnent jamais avec Internet.","Parce que les réseaux IoT ne possèdent pas de capteurs."],0],
+
+[5,"Que signifie MQTT ?",["Message Queuing Telemetry Transport.","Machine Quality Transmission Technology.","Multiple Queue Transfer Terminal.","Message Query Transport Technology."],0],
+[5,"Quel modèle de communication MQTT utilise-t-il ?",["Maître-esclave.","Publication-abonnement (publish/subscribe).","Client-serveur uniquement.","Communication analogique."],1],
+[5,"Quel est le rôle du broker dans MQTT ?",["Mesurer le signal RSSI.","Recevoir les messages des éditeurs et les transmettre aux abonnés concernés.","Alimenter les capteurs.","Convertir les signaux analogiques en numériques."],1],
+[5,"Quelle est la taille de l’en-tête fixe MQTT indiquée dans le cours ?",["2 octets.","4 octets.","8 octets.","16 octets."],0],
+[5,"Quelle opération MQTT permet d’envoyer un message vers un sujet ?",["Subscribe.","Unsubscribe.","Publish.","Ping."],2],
+[5,"Quels paquets sont utilisés pour confirmer un abonnement MQTT ?",["PUBLISH / PUBACK.","SUBSCRIBE / SUBACK.","CONNECT / CONNACK.","UNSUBSCRIBE / UNSUBACK."],1],
+[5,"Pourquoi MQTT n’est-il pas toujours utilisé sur l’ensemble d’un réseau IoT ?",["Parce qu’il ne fonctionne pas avec TCP.","Parce que certaines architectures sont trop simples, peu énergivores et peu coûteuses pour l’intégrer partout.","Parce qu’il ne permet pas de transmettre des données.","Parce qu’il fonctionne uniquement avec Bluetooth."],1],
+[5,"Dans l’architecture MQTT présentée, comment les capteurs communiquent-ils avec la passerelle ?",["Avec LoRaWAN.","Avec HTTP.","Avec SMTP.","Avec Ethernet."],0],
+[5,"Dans cette même architecture, comment la passerelle communique-t-elle avec le serveur ?",["MQTT et TCP sur Internet.","UART et SPI.","CoAP et Bluetooth uniquement.","I2C et UDP."],0],
+
+[6,"Quelle est la première source de consommation énergétique de l’IoT présentée dans le cours ?",["Les écrans des smartphones.","Les centres de données (Data Centers).","Les claviers des ordinateurs.","Les câbles Ethernet."],1],
+[6,"Qu’est-ce que l’énergie incarnée (embodied energy) ?",["L’énergie consommée pendant la transmission radio uniquement.","L’énergie nécessaire à la fabrication des appareils IoT.","L’énergie utilisée uniquement par le cloud.","L’énergie stockée dans les batteries."],1],
+[6,"Quel phénomène augmente l’impact énergétique des technologies numériques selon le cours ?",["L’obsolescence technologique et le remplacement fréquent des appareils.","La diminution du nombre de capteurs.","L’utilisation de protocoles légers.","La réduction de la fréquence des transmissions."],0],
+[6,"Pour comprendre la consommation énergétique d’un nœud IoT, quels éléments faut-il connaître ?",["Les actions effectuées par le nœud.","Le modèle de communication utilisé.","Les protocoles utilisés.","Toutes les réponses précédentes."],3],
+[6,"Dans l’expérience présentée avec trois nœuds LoRaWAN, qu’est-ce qui influence fortement la consommation énergétique ?",["Le moment où les données sont reçues, dans le premier ou le deuxième créneau.","La couleur des cartes électroniques.","Le nom du serveur utilisé.","Le nombre de LED sur l’ordinateur."],0],
+[6,"Pourquoi cherche-t-on à minimiser la consommation énergétique globale des circuits ?",["Pour réduire les hotspots et les pics de chaleur.","Pour augmenter la taille des batteries.","Pour augmenter la température des puces.","Pour supprimer les communications réseau."],0],
+[6,"À quoi la consommation énergétique est-elle étroitement liée selon le cours ?",["À la chaleur et à la fiabilité des puces.","À la durée de vie des batteries.","Aux besoins en centrales électriques.","Toutes les réponses précédentes."],3],
+[6,"Quel compromis peut apparaître lorsqu’on réduit les paramètres de puissance d’un appareil IoT ?",["Une augmentation du temps d’exécution.","Une dégradation possible de la qualité de calcul.","Une diminution possible de la fiabilité et de la flexibilité de conception.","Toutes les réponses précédentes."],3],
+[6,"Quels types de puissance sont pris en compte au niveau matériel (Hardware) ?",["Puissance statique et puissance dynamique.","Puissance analogique et puissance numérique.","Puissance TCP et puissance UDP.","Puissance radio et puissance Ethernet uniquement."],0],
+[6,"Quels modes de fonctionnement sont mentionnés pour le système d’exploitation ?",["Idle, Wait et Run.","Send, Receive et Delete.","TCP, UDP et HTTP.","Publish, Subscribe et Ping."],0],
+[6,"Quel est l’objectif des estimateurs d’énergie au niveau logiciel bas (Low-Level Software) ?",["Estimer la consommation énergétique du système.","Augmenter automatiquement la portée radio.","Remplacer les protocoles de communication.","Stocker les données dans le cloud."],0],
+[6,"Comment le logiciel de haut niveau (High-Level Software) peut-il contribuer à minimiser l’énergie ?",["En utilisant des réseaux neuronaux ou d’autres techniques d’intelligence artificielle pour comprendre la dissipation énergétique.","En supprimant tous les capteurs.","En augmentant systématiquement la fréquence du processeur.","En désactivant tous les protocoles réseau."],0],
+[6,"Que signifient BCCC et WCCC dans le contexte présenté ?",["Meilleur et pire cas de consommation de courant.","Deux protocoles de communication sans fil.","Deux types de convertisseurs.","Deux modes de fonctionnement du processeur."],0],
+[6,"Dans quel cas le BCCC est-il atteint selon le cours ?",["Lorsque la latence du réseau Ethernet est très faible.","Lorsque les données ne sont jamais reçues.","Lorsque le capteur est éteint.","Lorsque le réseau utilise uniquement TCP."],1],
+[6,"Quel est le principe de fonctionnement énergétique neutre (Energy Neutral Operation) ?",["L’énergie consommée doit être supérieure à l’énergie récoltée.","L’énergie récoltée doit être égale, en moyenne, à l’énergie consommée.","L’appareil doit fonctionner sans aucune source d’énergie.","La batterie doit toujours être complètement déchargée."],1],
+[6,"Quelle affirmation correspond à la conclusion du cours concernant le choix d’un réseau IoT ?",["Il faut uniquement choisir le capteur ayant la plus grande portée.","Il faut prendre en compte la modulation, la portée, le débit, la consommation énergétique et le protocole.","Tous les réseaux IoT doivent utiliser TCP et HTTP.","Le choix du protocole n’a aucun impact sur la consommation."],1],
+[6,"Quelle combinaison est proposée comme alternative pour des transferts plus efficaces dans la conclusion ?",["TCP/IP avec HTTP uniquement.","UDP/IP avec CoAP.","UART avec MQTT.","SPI avec Ethernet."],1]
+];
+Q.forEach((q,i)=>q.id=i);
+
+const $=s=>document.querySelector(s);
+const L=["A","B","C","D"];
+const screens={home:$("#home"),quiz:$("#quiz"),result:$("#result")};
+function show(n){for(const k in screens)screens[k].hidden=(k!==n);window.scrollTo(0,0)}
+
+let pool=[],pos=0,score=0,locked=false,log=[];
+
+// Accueil
+const partsEl=$("#parts");
+PARTS.forEach((name,p)=>{
+  const n=Q.filter(q=>q[0]===p).length;
+  const li=document.createElement("li");
+  const lab=document.createElement("label");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.id="part"+p;cb.value=p;
+  const t=document.createElement("span");t.className="t";t.textContent="Partie "+(p+1)+" · "+name;
+  const c=document.createElement("span");c.className="n";c.textContent=n+" q.";
+  lab.append(cb,t,c);li.append(lab);partsEl.append(li);
+  cb.addEventListener("change",updateCount);
+});
+function selectedParts(){return [...partsEl.querySelectorAll("input:checked")].map(i=>+i.value)}
+function updateCount(){
+  const s=selectedParts();const n=Q.filter(q=>s.includes(q[0])).length;
+  $("#count").textContent=n+" question"+(n>1?"s":"");
+  $("#start").disabled=n===0;
+}
+$("#toggleAll").addEventListener("click",()=>{
+  const boxes=[...partsEl.querySelectorAll("input")];
+  const all=boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);updateCount();
+});
+updateCount();
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function begin(list){
+  pool=$("#shuffle").checked?shuffle(list):list.slice();
+  pos=0;score=0;log=[];render();show("quiz");
+}
+$("#start").addEventListener("click",()=>{
+  const s=selectedParts();begin(Q.filter(q=>s.includes(q[0])));
+});
+
+function render(){
+  const q=pool[pos];locked=false;
+  $("#qpart").textContent="Partie "+(q[0]+1);
+  $("#qcount").textContent="Question "+(pos+1)+" / "+pool.length;
+  $("#qscore").textContent="Score "+score;
+  $("#bar").style.width=(pos/pool.length*100)+"%";
+  $("#qtext").textContent=q[1];
+  const ul=$("#choices");ul.textContent="";
+  q[2].forEach((txt,i)=>{
+    const li=document.createElement("li");
+    const b=document.createElement("button");b.type="button";b.className="choice";b.dataset.i=i;
+    const l=document.createElement("span");l.className="l";l.textContent=L[i];
+    const t=document.createElement("span");t.textContent=txt;
+    b.append(l,t);b.addEventListener("click",()=>answer(i));li.append(b);ul.append(li);
+  });
+  const v=$("#verdict");v.textContent="";v.className="verdict";
+  $("#next").hidden=true;
+}
+function answer(i){
+  if(locked)return;locked=true;
+  const q=pool[pos],good=q[3],ok=i===good;
+  if(ok)score++;
+  log.push({q,chosen:i,ok});
+  const btns=[...document.querySelectorAll(".choice")];
+  btns.forEach((b,k)=>{b.disabled=true;if(k===good)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+  const v=$("#verdict");
+  v.className="verdict "+(ok?"ok":"bad");
+  v.textContent=ok?"Correct.":"Faux. Bonne réponse : "+L[good]+".";
+  $("#qscore").textContent="Score "+score;
+  $("#bar").style.width=((pos+1)/pool.length*100)+"%";
+  const nx=$("#next");nx.hidden=false;nx.textContent=pos+1>=pool.length?"Voir le résultat":"Suivante";nx.focus();
+}
+function next(){
+  if(!locked)return;
+  pos++;if(pos>=pool.length)finish();else render();
+}
+$("#next").addEventListener("click",next);
+$("#quit").addEventListener("click",()=>{log.length?finish():show("home")});
+document.addEventListener("keydown",e=>{
+  if(screens.quiz.hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toUpperCase();
+  if(!locked&&L.includes(k)){answer(L.indexOf(k));e.preventDefault()}
+  else if(locked&&(e.key==="ArrowRight")){next();e.preventDefault()}
+});
+
+function finish(){
+  const total=log.length,pct=Math.round(score/total*100);
+  $("#rscore").textContent=score+" / "+total;
+  const msg=pct>=90?"Très solide. Il ne reste que des détails à revoir.":pct>=70?"Bonne base. Reprends les erreurs ci-dessous.":pct>=50?"La moitié est acquise. Refais tes erreurs puis une nouvelle série.":"Relis les diapositives des parties les plus faibles, puis recommence.";
+  $("#rmsg").textContent=pct+" % de réussite. "+msg;
+  const bd=$("#breakdown");bd.textContent="";
+  PARTS.forEach((name,p)=>{
+    const items=log.filter(x=>x.q[0]===p);if(!items.length)return;
+    const good=items.filter(x=>x.ok).length;
+    const li=document.createElement("li");
+    const h=document.createElement("div");h.className="h";
+    const a=document.createElement("span");a.textContent="Partie "+(p+1)+" · "+name;
+    const b=document.createElement("span");b.textContent=good+" / "+items.length;
+    h.append(a,b);
+    const bar=document.createElement("div");bar.className="bar";
+    const i=document.createElement("i");i.style.width=(good/items.length*100)+"%";bar.append(i);
+    li.append(h,bar);bd.append(li);
+  });
+  const wrong=log.filter(x=>!x.ok);
+  const ul=$("#errs");ul.textContent="";
+  wrong.forEach(x=>{
+    const li=document.createElement("li");
+    const q=document.createElement("p");q.className="q";q.textContent=x.q[1];
+    const a=document.createElement("p");a.className="a";
+    const bold=document.createElement("b");bold.textContent=L[x.q[3]]+". "+x.q[2][x.q[3]];
+    a.append("Réponse : ",bold,". Tu as choisi "+L[x.chosen]+".");
+    li.append(q,a);ul.append(li);
+  });
+  $("#errPanel").hidden=wrong.length===0;
+  $("#retryWrong").hidden=wrong.length===0;
+  show("result");
+}
+$("#retryWrong").addEventListener("click",()=>begin(log.filter(x=>!x.ok).map(x=>x.q)));
+$("#again").addEventListener("click",()=>show("home"));
+</script>
+
+</body></html>
