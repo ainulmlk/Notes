@@ -1,0 +1,556 @@
+<title>QCM Collecte IoT</title>
+<meta name="claude:search" content="Site de révision en QCM pour le cours Collecte et traitement de données IoT : deux séries (77 et 180 questions) en français sur les systèmes embarqués, UART/SPI/I2C, LoRa, OSI, CoAP, MQTT et l'énergie. Correction immédiate, score par partie et reprise des erreurs. Style terminal sombre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Layout: une colonne étroite façon terminal, un écran à la fois (accueil, question, résultat). */
+:root{
+  --bg:#0d1417; --panel:#141d21; --line:#243238; --fg:#dbe6e8; --muted:#8aa0a6;
+  --accent:#5fd0c4; --accent-ink:#06201d; --ok:#5fd18a; --ok-bg:#12281d; --bad:#ff7a70; --bad-bg:#2c1716;
+  --display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f3f7f7; --panel:#ffffff; --line:#cfdcde; --fg:#13262a; --muted:#52696f;
+  --accent:#0d7a70; --accent-ink:#ffffff; --ok:#17783f; --ok-bg:#e2f4e9; --bad:#b3261e; --bad-bg:#fbe7e5; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f3f7f7; --panel:#ffffff; --line:#cfdcde; --fg:#13262a; --muted:#52696f;
+  --accent:#0d7a70; --accent-ink:#ffffff; --ok:#17783f; --ok-bg:#e2f4e9; --bad:#b3261e; --bad-bg:#fbe7e5; color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);
+  padding-block:1.5rem 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:720px;margin:0 auto;display:grid;gap:1.25rem}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.25}
+h1{font-size:1.6rem}
+h2{font-size:1.15rem}
+.prompt{font-family:var(--display);color:var(--muted);font-size:.85rem;letter-spacing:.02em}
+.prompt b{color:var(--accent);font-weight:600}
+.lead{color:var(--muted);margin:0;max-width:65ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1rem}
+.parts{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+.parts label{display:flex;gap:.75rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--line);border-radius:4px;cursor:pointer;min-width:0}
+.parts label:hover{border-color:var(--accent)}
+.parts input{margin-top:.3rem;accent-color:var(--accent);flex:none}
+.parts .t{flex:1;min-width:0}
+.parts .n{font-family:var(--display);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.opts{display:flex;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.92rem}
+.opts label{display:flex;gap:.45rem;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--accent)}
+button{font:600 .95rem var(--display);border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:.65rem 1rem;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.link{border:0;background:none;color:var(--muted);padding:.4rem .2rem;font-weight:400;text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--display);font-size:.8rem;color:var(--muted)}
+.qtext{font-size:1.2rem;font-weight:500;line-height:1.4;margin:0;text-wrap:balance}
+.choices{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+.choice{display:flex;gap:.8rem;align-items:flex-start;width:100%;text-align:left;font:400 1rem/1.45 var(--body);padding:.75rem .85rem;min-width:0}
+.choice .l{font-family:var(--display);font-weight:700;color:var(--accent);flex:none;width:1.2rem}
+.choice span:last-child{min-width:0;overflow-wrap:anywhere}
+.choice.ok{background:var(--ok-bg);border-color:var(--ok)}
+.choice.ok .l{color:var(--ok)}
+.choice.bad{background:var(--bad-bg);border-color:var(--bad)}
+.choice.bad .l{color:var(--bad)}
+.choice:disabled{cursor:default;color:var(--fg);opacity:1}
+.verdict{font-family:var(--display);font-size:.9rem;min-height:1.4em}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.score{font-family:var(--display);font-size:3rem;font-weight:700;color:var(--accent);line-height:1}
+.breakdown{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}
+.breakdown li{display:grid;gap:.25rem}
+.breakdown .h{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem;min-width:0}
+.breakdown .h span:first-child{min-width:0}
+.breakdown .h span:last-child{font-family:var(--display);white-space:nowrap}
+.errs{display:grid;gap:.75rem;margin:0;padding:0;list-style:none}
+.errs li{border-left:3px solid var(--bad);padding:.2rem 0 .2rem .8rem}
+.errs .q{margin:0 0 .25rem;font-weight:500}
+.errs .a{margin:0;font-size:.92rem;color:var(--muted)}
+.errs .a b{color:var(--ok);font-weight:600}
+.bankbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.kbd{font-family:var(--display);font-size:.75rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<main>
+  <header>
+    <div class="prompt"><b>$</b> qcm --cours collecte-traitement-iot</div>
+    <h1>Collecte et traitement de données IoT</h1>
+  </header>
+
+  <section id="home" class="panel" style="display:grid;gap:1rem">
+    <div class="row" id="banks" role="group" aria-label="Série de questions"></div>
+    <p class="lead" id="lead"></p>
+    <ul class="parts" id="parts"></ul>
+    <div class="opts">
+      <label><input type="checkbox" id="shuffle" checked> Mélanger les questions</label>
+      <label><input type="checkbox" id="shuffleAns" checked> Mélanger les réponses</label>
+      <button class="link" type="button" id="toggleAll">Tout cocher / décocher</button>
+    </div>
+    <div class="row">
+      <button class="primary" type="button" id="start">Commencer</button>
+      <span class="kbd" id="count"></span>
+    </div>
+  </section>
+
+  <section id="quiz" hidden style="display:grid;gap:1rem">
+    <div class="meta"><span id="qpart"></span><span id="qcount"></span><span id="qscore"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="panel" style="display:grid;gap:1rem">
+      <p class="qtext" id="qtext"></p>
+      <ul class="choices" id="choices"></ul>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="row">
+        <button class="primary" type="button" id="next" hidden>Suivante</button>
+        <button class="link" type="button" id="quit">Arrêter</button>
+        <span class="kbd">Touches A à D pour répondre, Entrée pour continuer</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden style="display:grid;gap:1.25rem">
+    <div class="panel" style="display:grid;gap:.75rem">
+      <div class="prompt"><b>$</b> résultat</div>
+      <div class="score" id="rscore"></div>
+      <p class="lead" id="rmsg"></p>
+      <div class="row">
+        <button class="primary" type="button" id="retryWrong">Refaire mes erreurs</button>
+        <button type="button" id="again">Retour à l'accueil</button>
+      </div>
+    </div>
+    <div class="panel" style="display:grid;gap:.75rem">
+      <h2>Par partie</h2>
+      <ul class="breakdown" id="breakdown"></ul>
+    </div>
+    <div class="panel" style="display:grid;gap:.75rem" id="errPanel">
+      <h2>À revoir</h2>
+      <ul class="errs" id="errs"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+const PARTS1=[
+ "Systèmes embarqués et composants matériels",
+ "Interfaces de communication et périphériques",
+ "Capteurs, actionneurs et communication LoRa",
+ "RSSI et protocoles réseau",
+ "CoAP et middlewares IoT",
+ "MQTT et architecture de communication",
+ "Consommation énergétique des réseaux IoT"
+];
+// [partie, question, [A,B,C,D], index de la bonne réponse]
+const Q1=[
+[0,"Quelle est la principale caractéristique d’un système embarqué ?",["C’est un ordinateur généraliste destiné à plusieurs utilisateurs.","Il fait partie d’un système plus vaste et réalise une tâche spécifique.","Il fonctionne obligatoirement avec Windows ou Linux.","Il est toujours connecté à Internet."],1],
+[0,"Parmi les caractéristiques suivantes, laquelle correspond à un système embarqué ?",["Une interaction utilisateur permanente.","Une consommation énergétique toujours élevée.","Une exécution spécifique, stable et fiable.","Une capacité de stockage illimitée."],2],
+[0,"Quelle différence distingue principalement un microprocesseur d’un microcontrôleur ?",["Le microcontrôleur possède généralement une mémoire et des périphériques intégrés.","Le microprocesseur consomme toujours moins d’énergie.","Le microcontrôleur nécessite obligatoirement un système d’exploitation.","Le microprocesseur ne peut pas exécuter de programme."],0],
+[0,"Quel type de système embarqué peut utiliser un FPGA ou un SoC multicœur ?",["Un système simple 8 bits sans OS.","Un système multicœur à hautes performances.","Un système analogique sans processeur.","Un système uniquement destiné à la communication UART."],1],
+[0,"Lequel de ces éléments est considéré comme un périphérique essentiel d’un microcontrôleur ?",["Accélérateur graphique.","Ethernet.","Convertisseur analogique-numérique (ADC).","USB."],2],
+[0,"À quoi sert une broche GPIO ?",["À stocker les données du programme.","À fournir une entrée ou une sortie configurable par logiciel.","À connecter obligatoirement un câble Ethernet.","À convertir automatiquement tous les signaux en Wi-Fi."],1],
+[0,"Une GPIO configurée en sortie numérique peut :",["Fournir un état logique 0 ou 1.","Mesurer directement une température.","Convertir un signal analogique en numérique.","Recevoir uniquement des données série."],0],
+[0,"Quel est l’objectif d’un convertisseur analogique-numérique (CAN/ADC) ?",["Transformer un signal numérique en signal analogique.","Transformer un signal analogique continu en valeurs numériques discrètes.","Augmenter la puissance d’un signal radio.","Convertir des données série en données parallèles."],1],
+[0,"Pourquoi les microcontrôleurs utilisent-ils des signaux numériques ?",["Parce qu’ils ne peuvent traiter que des valeurs numériques discrètes.","Parce que les signaux analogiques n’existent pas dans la nature.","Parce que les signaux numériques sont toujours continus.","Parce que les signaux numériques ne nécessitent aucune mémoire."],0],
+[0,"Quelle affirmation concernant le choix d’un microcontrôleur est correcte ?",["Tous les microcontrôleurs ont le même brochage.","Le choix dépend des besoins de l’application, des fonctionnalités, des protocoles et de l’énergie.","Arduino possède toujours plus de fonctionnalités que STM32.","Le nombre de broches n’a aucune importance."],1],
+
+[1,"Que signifie UART ?",["Universal Analog Radio Transmission.","Universal Asynchronous Receiver-Transmitter.","Unified Automatic Routing Technology.","Universal Addressable Radio Transfer."],1],
+[1,"Quelle caractéristique définit la communication UART ?",["Elle nécessite quatre fils et une horloge commune.","Elle est asynchrone et utilise généralement deux fils de communication.","Elle utilise obligatoirement un broker.","Elle est réservée aux communications sans fil."],1],
+[1,"Pourquoi dit-on que l’UART est une communication asynchrone ?",["Parce que les deux appareils utilisent une horloge commune.","Parce qu’elle ne nécessite pas de signal d’horloge commun.","Parce qu’elle ne transmet pas de bits.","Parce qu’elle utilise une adresse IP."],1],
+[1,"Combien de fils de communication sont nécessaires pour le SPI selon le cours ?",["2 fils.","3 fils.","4 fils.","8 fils."],2],
+[1,"Quelle caractéristique correspond au protocole SPI ?",["Communication synchrone avec adressage matériel.","Communication asynchrone avec deux fils uniquement.","Communication exclusivement sans fil.","Communication utilisant obligatoirement TCP/IP."],0],
+[1,"Quelle fréquence d’horloge maximale est mentionnée pour le SPI dans le cours ?",["1 MHz.","10 MHz.","50 MHz.","300 MHz."],2],
+[1,"Quelles sont les deux lignes utilisées par I2C ?",["TX et RX.","SDA et SCL.","MOSI et MISO.","USB et Ethernet."],1],
+[1,"Pourquoi I2C est-il adapté à la connexion de plusieurs capteurs ?",["Parce qu’il utilise un bus adressable.","Parce qu’il nécessite un câble différent pour chaque capteur.","Parce qu’il fonctionne sans maître.","Parce qu’il utilise une connexion Bluetooth."],0],
+[1,"Quel est le rôle d’un timer dans un microcontrôleur ?",["Mesurer la température.","Compter le temps et déclencher des événements à intervalles définis.","Convertir les données analogiques en numériques.","Augmenter la portée radio."],1],
+[1,"Qu’est-ce qu’une interruption ?",["Un arrêt définitif du processeur.","Un signal demandant au processeur de suspendre temporairement son programme pour traiter un événement.","Une erreur qui détruit les données en mémoire.","Une méthode de communication entre deux serveurs."],1],
+[1,"Quel événement peut déclencher une interruption ?",["L’appui sur un bouton.","La disponibilité de nouvelles données provenant d’un capteur.","L’arrivée à une valeur prédéfinie d’un timer.","Toutes les réponses précédentes."],3],
+[1,"Quel est l’avantage des interruptions dans un système IoT ?",["Elles obligent le processeur à fonctionner en permanence.","Elles permettent une exécution basée sur les événements et peuvent réduire la consommation énergétique.","Elles suppriment la nécessité de capteurs.","Elles augmentent automatiquement le débit réseau."],1],
+
+[2,"Quels axes sont mesurés par un accéléromètre présenté dans le cours ?",["A, B et C.","X, Y et Z.","TX et RX.","SDA et SCL."],1],
+[2,"Quelle interface est utilisée par les capteurs d’accélération, de température/humidité et de lumière présentés dans le cours ?",["UART.","Ethernet.","I2C.","USB."],2],
+[2,"Quelle grandeur mesure un capteur de lumière ?",["La pression en bar.","L’éclairement en lux.","La vitesse en km/h.","La fréquence en MHz."],1],
+[2,"Quel est le rôle d’un actionneur ?",["Mesurer une grandeur physique.","Transformer une commande en action physique.","Stocker les données du réseau.","Transmettre uniquement des données TCP."],1],
+[2,"Quelle caractéristique correspond à la LED WS2812B-2020 présentée dans le cours ?",["LED RGB adressable 24 bits.","Capteur de température analogique.","Module radio LoRa.","Convertisseur analogique-numérique."],0],
+[2,"Quel composant radio est utilisé dans le module RFM95W LoRa ?",["ESP8266.","SX1276.","ATMega328pb.","MCP73831."],1],
+[2,"Quelle interface utilise le module radio RFM95W pour communiquer avec le microcontrôleur ?",["SPI.","UART.","Ethernet.","USB."],0],
+[2,"Quelle consommation de courant est indiquée pour le RFM95W pendant une émission à 20 dBm ?",["5 mA.","30 mA.","100 mA.","300 mA."],2],
+[2,"Quel microcontrôleur équipe la carte de développement UCA21 ?",["STM32.","ATMega328pb.","ESP32.","SX1276."],1],
+[2,"Quelle est la consommation annoncée en mode veille optimisé de la carte UCA21 ?",["5 µA.","5 mA.","50 mA.","100 mA."],0],
+
+[3,"Que signifie RSSI ?",["Radio Signal System Internet.","Received Signal Strength Indication.","Received Serial Signal Interface.","Radio Sensor Security Indicator."],1],
+[3,"Dans quelle unité le RSSI est-il mesuré ?",["Volt.","Watt.","dBm.","Hertz."],2],
+[3,"Quelle valeur RSSI indique le signal le plus fort ?",["−120 dBm.","−90 dBm.","−60 dBm.","−30 dBm."],3],
+[3,"Quelle est la valeur RSSI minimale typique mentionnée pour LoRa ?",["−30 dBm.","−60 dBm.","−90 dBm.","−120 dBm."],3],
+[3,"Quel est l’objectif principal du modèle OSI ?",["Augmenter la puissance des signaux radio.","Normaliser les fonctions de communication en différentes couches afin de favoriser l’interopérabilité.","Remplacer tous les protocoles réseau par TCP.","Réduire uniquement la consommation des capteurs."],1],
+[3,"Combien de couches comporte le modèle OSI ?",["4.","5.","6.","7."],3],
+[3,"À quelle couche OSI appartiennent TCP et UDP ?",["Couche 2 – Liaison de données.","Couche 3 – Réseau.","Couche 4 – Transport.","Couche 7 – Application."],2],
+[3,"À quelle couche appartient HTTP ?",["Application.","Transport.","Réseau.","Physique."],0],
+[3,"Quel protocole est associé à la couche réseau ?",["TCP.","IPv4.","HTTP.","Ethernet."],1],
+[3,"Quelle caractéristique de TCP/IP est soulignée dans le cours ?",["Il nécessite une gestion centrale permanente.","Il peut récupérer automatiquement après la défaillance d’un périphérique.","Il fonctionne uniquement sur les réseaux LoRaWAN.","Il ne permet pas l’interconnexion de systèmes."],1],
+
+[4,"Pourquoi CoAP a-t-il été conçu ?",["Pour les ordinateurs de bureau à hautes performances.","Pour les nœuds et réseaux contraints de l’Internet des objets.","Pour remplacer les capteurs analogiques.","Pour transmettre uniquement des fichiers vidéo."],1],
+[4,"Quel protocole de transport CoAP utilise-t-il généralement selon le cours ?",["TCP.","UDP.","FTP.","SMTP."],1],
+[4,"Quel modèle CoAP partage-t-il avec HTTP ?",["Client-serveur uniquement sans ressources.","REST.","Publication-abonnement.","Pair-à-pair exclusivement."],1],
+[4,"Quelles méthodes permettent au client d’accéder aux ressources CoAP ?",["GET, PUT, POST et DELETE.","PING, TRACE, CONNECT et SMTP.","SEND, RECEIVE, OPEN et CLOSE.","SUBSCRIBE, PUBLISH, UNSUBSCRIBE et PING."],0],
+[4,"Quelle est la taille de l’en-tête fixe CoAP mentionnée dans le cours ?",["2 octets.","4 octets.","8 octets.","16 octets."],1],
+[4,"Qu’est-ce qu’un middleware dans une architecture IoT ?",["Une couche matérielle située au-dessus des capteurs.","Une couche logicielle située entre les applications et les couches inférieures.","Un type de batterie.","Un protocole radio."],1],
+[4,"Quel est le rôle principal d’un middleware IoT ?",["Remplacer tous les capteurs.","Faciliter l’intégration, l’interopérabilité et la gestion des appareils, plateformes et applications.","Augmenter la tension électrique des nœuds.","Convertir tous les protocoles en Wi-Fi."],1],
+[4,"Laquelle de ces propositions est une classe de middleware ?",["Orienté services.","Orienté bases de données.","Événementiel.","Toutes les réponses précédentes."],3],
+[4,"Pourquoi le cours indique-t-il qu’il n’existe pas de middleware idéal ?",["Parce que les objets connectés utilisent des matériels et protocoles trop différents.","Parce que tous les objets utilisent exactement le même protocole.","Parce que les middlewares ne fonctionnent jamais avec Internet.","Parce que les réseaux IoT ne possèdent pas de capteurs."],0],
+
+[5,"Que signifie MQTT ?",["Message Queuing Telemetry Transport.","Machine Quality Transmission Technology.","Multiple Queue Transfer Terminal.","Message Query Transport Technology."],0],
+[5,"Quel modèle de communication MQTT utilise-t-il ?",["Maître-esclave.","Publication-abonnement (publish/subscribe).","Client-serveur uniquement.","Communication analogique."],1],
+[5,"Quel est le rôle du broker dans MQTT ?",["Mesurer le signal RSSI.","Recevoir les messages des éditeurs et les transmettre aux abonnés concernés.","Alimenter les capteurs.","Convertir les signaux analogiques en numériques."],1],
+[5,"Quelle est la taille de l’en-tête fixe MQTT indiquée dans le cours ?",["2 octets.","4 octets.","8 octets.","16 octets."],0],
+[5,"Quelle opération MQTT permet d’envoyer un message vers un sujet ?",["Subscribe.","Unsubscribe.","Publish.","Ping."],2],
+[5,"Quels paquets sont utilisés pour confirmer un abonnement MQTT ?",["PUBLISH / PUBACK.","SUBSCRIBE / SUBACK.","CONNECT / CONNACK.","UNSUBSCRIBE / UNSUBACK."],1],
+[5,"Pourquoi MQTT n’est-il pas toujours utilisé sur l’ensemble d’un réseau IoT ?",["Parce qu’il ne fonctionne pas avec TCP.","Parce que certaines architectures sont trop simples, peu énergivores et peu coûteuses pour l’intégrer partout.","Parce qu’il ne permet pas de transmettre des données.","Parce qu’il fonctionne uniquement avec Bluetooth."],1],
+[5,"Dans l’architecture MQTT présentée, comment les capteurs communiquent-ils avec la passerelle ?",["Avec LoRaWAN.","Avec HTTP.","Avec SMTP.","Avec Ethernet."],0],
+[5,"Dans cette même architecture, comment la passerelle communique-t-elle avec le serveur ?",["MQTT et TCP sur Internet.","UART et SPI.","CoAP et Bluetooth uniquement.","I2C et UDP."],0],
+
+[6,"Quelle est la première source de consommation énergétique de l’IoT présentée dans le cours ?",["Les écrans des smartphones.","Les centres de données (Data Centers).","Les claviers des ordinateurs.","Les câbles Ethernet."],1],
+[6,"Qu’est-ce que l’énergie incarnée (embodied energy) ?",["L’énergie consommée pendant la transmission radio uniquement.","L’énergie nécessaire à la fabrication des appareils IoT.","L’énergie utilisée uniquement par le cloud.","L’énergie stockée dans les batteries."],1],
+[6,"Quel phénomène augmente l’impact énergétique des technologies numériques selon le cours ?",["L’obsolescence technologique et le remplacement fréquent des appareils.","La diminution du nombre de capteurs.","L’utilisation de protocoles légers.","La réduction de la fréquence des transmissions."],0],
+[6,"Pour comprendre la consommation énergétique d’un nœud IoT, quels éléments faut-il connaître ?",["Les actions effectuées par le nœud.","Le modèle de communication utilisé.","Les protocoles utilisés.","Toutes les réponses précédentes."],3],
+[6,"Dans l’expérience présentée avec trois nœuds LoRaWAN, qu’est-ce qui influence fortement la consommation énergétique ?",["Le moment où les données sont reçues, dans le premier ou le deuxième créneau.","La couleur des cartes électroniques.","Le nom du serveur utilisé.","Le nombre de LED sur l’ordinateur."],0],
+[6,"Pourquoi cherche-t-on à minimiser la consommation énergétique globale des circuits ?",["Pour réduire les hotspots et les pics de chaleur.","Pour augmenter la taille des batteries.","Pour augmenter la température des puces.","Pour supprimer les communications réseau."],0],
+[6,"À quoi la consommation énergétique est-elle étroitement liée selon le cours ?",["À la chaleur et à la fiabilité des puces.","À la durée de vie des batteries.","Aux besoins en centrales électriques.","Toutes les réponses précédentes."],3],
+[6,"Quel compromis peut apparaître lorsqu’on réduit les paramètres de puissance d’un appareil IoT ?",["Une augmentation du temps d’exécution.","Une dégradation possible de la qualité de calcul.","Une diminution possible de la fiabilité et de la flexibilité de conception.","Toutes les réponses précédentes."],3],
+[6,"Quels types de puissance sont pris en compte au niveau matériel (Hardware) ?",["Puissance statique et puissance dynamique.","Puissance analogique et puissance numérique.","Puissance TCP et puissance UDP.","Puissance radio et puissance Ethernet uniquement."],0],
+[6,"Quels modes de fonctionnement sont mentionnés pour le système d’exploitation ?",["Idle, Wait et Run.","Send, Receive et Delete.","TCP, UDP et HTTP.","Publish, Subscribe et Ping."],0],
+[6,"Quel est l’objectif des estimateurs d’énergie au niveau logiciel bas (Low-Level Software) ?",["Estimer la consommation énergétique du système.","Augmenter automatiquement la portée radio.","Remplacer les protocoles de communication.","Stocker les données dans le cloud."],0],
+[6,"Comment le logiciel de haut niveau (High-Level Software) peut-il contribuer à minimiser l’énergie ?",["En utilisant des réseaux neuronaux ou d’autres techniques d’intelligence artificielle pour comprendre la dissipation énergétique.","En supprimant tous les capteurs.","En augmentant systématiquement la fréquence du processeur.","En désactivant tous les protocoles réseau."],0],
+[6,"Que signifient BCCC et WCCC dans le contexte présenté ?",["Meilleur et pire cas de consommation de courant.","Deux protocoles de communication sans fil.","Deux types de convertisseurs.","Deux modes de fonctionnement du processeur."],0],
+[6,"Dans quel cas le BCCC est-il atteint selon le cours ?",["Lorsque la latence du réseau Ethernet est très faible.","Lorsque les données ne sont jamais reçues.","Lorsque le capteur est éteint.","Lorsque le réseau utilise uniquement TCP."],0],
+[6,"Quel est le principe de fonctionnement énergétique neutre (Energy Neutral Operation) ?",["L’énergie consommée doit être supérieure à l’énergie récoltée.","L’énergie récoltée doit être égale, en moyenne, à l’énergie consommée.","L’appareil doit fonctionner sans aucune source d’énergie.","La batterie doit toujours être complètement déchargée."],1],
+[6,"Quelle affirmation correspond à la conclusion du cours concernant le choix d’un réseau IoT ?",["Il faut uniquement choisir le capteur ayant la plus grande portée.","Il faut prendre en compte la modulation, la portée, le débit, la consommation énergétique et le protocole.","Tous les réseaux IoT doivent utiliser TCP et HTTP.","Le choix du protocole n’a aucun impact sur la consommation."],1],
+[6,"Quelle combinaison est proposée comme alternative pour des transferts plus efficaces dans la conclusion ?",["TCP/IP avec HTTP uniquement.","UDP/IP avec CoAP.","UART avec MQTT.","SPI avec Ethernet."],1]
+];
+const PARTS2=["Objets sans fil communicants et réseaux IoT", "Hardware et software des systèmes embarqués", "Interfaces, capteurs et carte UCA21", "RSSI, réseaux et modèle OSI", "CoAP et MQTT", "Middlewares et architectures", "Énergie et optimisation des réseaux IoT"];
+const Q2=[
+[0, "Que signifie IoT ?", ["Internet of Technology", "Internet of Things", "Integration of Telecommunications", "Information of Transmission"], 1],
+[0, "Quel est le rôle principal d'un objet connecté ?", ["Collecter, traiter et/ou transmettre des informations.", "Remplacer tous les serveurs.", "Fonctionner exclusivement comme routeur.", "Stocker uniquement des fichiers."], 0],
+[0, "Quel est le rôle d'une passerelle (gateway) dans un réseau IoT ?", ["Mesurer la température.", "Faire le lien entre les objets connectés et le réseau ou serveur.", "Remplacer les capteurs.", "Alimenter obligatoirement les objets par batterie."], 1],
+[0, "Que signifie LPWAN ?", ["Low Power Wide Area Network.", "Local Protocol Wireless Access Network.", "Long Packet Wireless Application Network.", "Low Protocol Wide Access Node."], 0],
+[0, "Quelle caractéristique définit un réseau LPWAN ?", ["Très haut débit et courte portée.", "Faible consommation énergétique et longue portée.", "Forte consommation et très faible portée.", "Communication exclusivement filaire."], 1],
+[0, "Quel est le principal objectif de LoRaWAN ?", ["Permettre des communications longue portée et basse consommation.", "Remplacer les réseaux Ethernet.", "Transmettre des vidéos haute définition.", "Connecter uniquement des ordinateurs."], 0],
+[0, "Quelle différence existe entre LoRa et LoRaWAN ?", ["LoRa est un protocole applicatif et LoRaWAN un capteur.", "LoRa désigne une technologie de modulation radio et LoRaWAN une architecture/protocole réseau.", "Les deux désignent exactement la même chose.", "LoRa est une technologie filaire."], 1],
+[0, "Dans une architecture LoRaWAN classique, quel équipement collecte les transmissions des objets ?", ["Un broker MQTT.", "Une passerelle LoRaWAN.", "Un serveur DNS.", "Un convertisseur ADC."], 1],
+[0, "Quel est le rôle d'un serveur réseau LoRaWAN ?", ["Gérer les communications des objets et les messages reçus des passerelles.", "Mesurer directement la lumière.", "Alimenter les capteurs.", "Convertir les données analogiques en signaux électriques."], 0],
+[0, "Quel type de communication caractérise généralement les réseaux IoT à longue portée et faible débit ?", ["Communication adaptée aux petits messages et aux transmissions espacées.", "Streaming vidéo continu.", "Transfert de fichiers volumineux permanent.", "Communication uniquement entre ordinateurs de bureau."], 0],
+[0, "Que signifie RFID ?", ["Radio Frequency Identification.", "Radio Frequency Internet Distribution.", "Remote File Identification Device.", "Radio Framework Integrated Data."], 0],
+[0, "Quelle est la fonction du RFID ?", ["Identifier des objets à l'aide d'ondes radio.", "Mesurer leur température.", "Fournir une connexion Internet haut débit.", "Mesurer leur consommation électrique."], 0],
+[0, "Que signifie NFC ?", ["Near Field Communication.", "Network Frequency Connection.", "New File Communication.", "Near Frequency Control."], 0],
+[0, "Quelle caractéristique distingue principalement NFC ?", ["Une communication à très longue portée.", "Une communication sans fil à très courte portée.", "Une communication exclusivement satellite.", "Une communication utilisant uniquement TCP."], 1],
+[0, "Quel est le rôle du BLE ?", ["Communication Bluetooth à faible consommation énergétique.", "Communication Ethernet à longue distance.", "Transmission de données uniquement par câble.", "Conversion analogique-numérique."], 0],
+[0, "Que signifie BLE ?", ["Bluetooth Long Extension.", "Bluetooth Low Energy.", "Basic Local Ethernet.", "Binary Link Exchange."], 1],
+[0, "Quelle technologie est généralement utilisée pour les réseaux locaux sans fil ?", ["Wi-Fi.", "UART.", "SPI.", "CAN."], 0],
+[0, "Quel est l'intérêt de Zigbee dans les réseaux IoT ?", ["Permettre des communications sans fil à faible consommation, notamment en réseau maillé.", "Transmettre des vidéos 4K.", "Remplacer IPv6.", "Fonctionner exclusivement avec une carte SIM."], 0],
+[0, "Que signifie GSM ?", ["Global System for Mobile Communications.", "General Sensor Management.", "Global Signal Measurement.", "Gateway System Module."], 0],
+[0, "Dans le tableau des protocoles IoT, pourquoi distingue-t-on SR, MR et LR ?", ["Pour classer les technologies selon leur portée de communication.", "Pour classer les capteurs selon leur température.", "Pour identifier les couches OSI.", "Pour déterminer la capacité mémoire des microcontrôleurs."], 0],
+[1, "Quelle est la fonction principale d'un microcontrôleur ?", ["Exécuter un programme et contrôler des périphériques.", "Fournir uniquement une connexion Internet.", "Stocker des données dans le cloud.", "Remplacer une batterie."], 0],
+[1, "Que signifie CPU ?", ["Central Processing Unit.", "Communication Peripheral Unit.", "Central Protocol Utility.", "Control Power Unit."], 0],
+[1, "Quel est le rôle de la RAM ?", ["Stocker temporairement les données et variables utilisées pendant l'exécution.", "Conserver définitivement le programme sans alimentation.", "Mesurer la tension.", "Fournir une horloge au bus I2C."], 0],
+[1, "Quel est le rôle de la mémoire Flash ?", ["Stocker le programme et les données de manière non volatile.", "Mesurer les signaux radio.", "Générer une interruption.", "Fournir la puissance au processeur."], 0],
+[1, "Quelle différence existe entre RAM et Flash ?", ["La RAM est volatile, tandis que la Flash est non volatile.", "La Flash est toujours volatile.", "La RAM conserve toujours ses données sans alimentation.", "Les deux sont exclusivement des mémoires de lecture."], 0],
+[1, "Que signifie ADC ?", ["Analog-to-Digital Converter.", "Automatic Data Controller.", "Analog Device Communication.", "Advanced Digital Connection."], 0],
+[1, "Que signifie DAC ?", ["Digital-to-Analog Converter.", "Data Access Controller.", "Digital Automatic Communication.", "Direct Analog Connection."], 0],
+[1, "Quelle opération correspond à un DAC ?", ["Convertir une tension analogique en valeur numérique.", "Convertir une valeur numérique en signal analogique.", "Convertir un signal radio en Wi-Fi.", "Convertir TCP en UDP."], 1],
+[1, "Dans un ADC de 10 bits, combien de valeurs numériques distinctes peuvent être représentées ?", ["10.", "100.", "512.", "1024."], 3],
+[1, "Dans un ADC de 12 bits, combien de niveaux de quantification sont disponibles ?", ["256.", "1024.", "4096.", "8192."], 2],
+[1, "Qu'est-ce que la résolution d'un ADC ?", ["Le nombre de bits utilisés pour représenter la mesure.", "La longueur du câble du capteur.", "La fréquence du Wi-Fi.", "La durée de vie de la batterie."], 0],
+[1, "Quel est le rôle d'un PWM ?", ["Moduler la largeur des impulsions d'un signal numérique.", "Convertir obligatoirement les données en analogique avec un DAC.", "Stocker les mesures.", "Envoyer des messages MQTT."], 0],
+[1, "Que signifie PWM ?", ["Pulse Width Modulation.", "Power Wireless Management.", "Protocol Width Measurement.", "Packet Wave Modulation."], 0],
+[1, "Quel paramètre représente le rapport cyclique (duty cycle) d'un PWM ?", ["La proportion du temps pendant laquelle le signal reste à l'état haut.", "La tension maximale du processeur.", "La fréquence du réseau.", "Le nombre de capteurs connectés."], 0],
+[1, "À quoi sert un compteur Capture/Compare ?", ["Mesurer des événements temporels et comparer des valeurs de compteur.", "Stocker des images.", "Convertir des adresses IP.", "Alimenter les capteurs."], 0],
+[1, "Quel est le rôle d'un RTC ?", ["Real-Time Clock : conserver et fournir l'heure.", "Radio Transmission Controller.", "Real-Time Communication.", "Remote Temperature Control."], 0],
+[1, "Que signifie DMA ?", ["Direct Memory Access.", "Digital Measurement Application.", "Data Modulation Access.", "Direct Microcontroller Address."], 0],
+[1, "Quel est l'avantage du DMA ?", ["Transférer des données sans solliciter constamment le processeur.", "Augmenter automatiquement la fréquence du processeur.", "Remplacer la RAM.", "Supprimer les interruptions."], 0],
+[1, "Quel est le rôle du watchdog timer ?", ["Surveiller le bon fonctionnement du programme et permettre une réinitialisation en cas de blocage.", "Mesurer le signal RSSI.", "Gérer les abonnements MQTT.", "Convertir un signal analogique."], 0],
+[1, "Que signifie JTAG ?", ["Joint Test Action Group.", "Java Transmission Access Gateway.", "Joint Technology Analog Generator.", "Java Test Application Group."], 0],
+[1, "À quoi sert principalement JTAG ?", ["Au débogage et au test des circuits électroniques.", "À la transmission LoRa.", "À la mesure de l'humidité.", "À la conversion d'adresses IPv4."], 0],
+[1, "Que signifie DSP ?", ["Digital Signal Processing.", "Direct Sensor Protocol.", "Digital Serial Peripheral.", "Data System Power."], 0],
+[1, "Quelle fonction peut assurer un accélérateur DSP ?", ["Accélérer les traitements numériques de signaux.", "Augmenter la portée d'un réseau Wi-Fi.", "Remplacer le système d'exploitation.", "Stocker les données dans une mémoire Flash."], 0],
+[1, "Quelle est la différence entre un périphérique essentiel et optionnel ?", ["Un périphérique essentiel est généralement nécessaire aux fonctions de base, tandis qu'un périphérique optionnel dépend de l'application.", "Les périphériques optionnels sont toujours plus importants.", "Les périphériques essentiels sont uniquement sans fil.", "Il n'existe aucune différence."], 0],
+[1, "Quel élément de la carte UCA21 permet de recharger une batterie lithium ?", ["SX1276.", "MCP73831.", "SHTC3.", "KXTJ3-1057."], 1],
+[2, "Quel est le rôle du bus MOSI dans SPI ?", ["Master Out, Slave In : données envoyées du maître vers l'esclave.", "Master Out, Slave In : données envoyées de l'esclave vers le maître.", "Master Only, Slave Input : signal d'horloge.", "Multiple Output, Serial Input : alimentation."], 0],
+[2, "Quel est le rôle du bus MISO ?", ["Transmettre les données du maître vers l'esclave.", "Transmettre les données de l'esclave vers le maître.", "Sélectionner la fréquence d'horloge.", "Alimenter le périphérique."], 1],
+[2, "Que signifie SCLK dans SPI ?", ["Serial Clock.", "Signal Control Link.", "System Communication Line.", "Serial Code Length."], 0],
+[2, "Quel est le rôle de CS/SS dans SPI ?", ["Sélectionner le périphérique esclave.", "Mesurer la température.", "Transmettre l'adresse IP.", "Générer une tension analogique."], 0],
+[2, "Quel est le principal avantage de SPI par rapport à I2C ?", ["Il peut offrir des communications rapides et duplex.", "Il utilise toujours moins de fils.", "Il n'a pas besoin d'horloge.", "Il utilise exclusivement des adresses de 7 bits."], 0],
+[2, "Quelle caractéristique est associée à I2C ?", ["Un bus partagé avec adressage des périphériques.", "Quatre lignes obligatoires MOSI, MISO, SCLK et CS.", "Une communication sans horloge.", "Une communication uniquement entre deux appareils."], 0],
+[2, "Quel paramètre doit être configuré pour que deux appareils UART communiquent correctement ?", ["Le baud rate.", "Le RSSI.", "Le TTL du DNS.", "Le rapport cyclique du PWM uniquement."], 0],
+[2, "Que signifie baud rate ?", ["Le nombre de symboles transmis par seconde.", "La puissance du signal en dBm.", "La capacité de la RAM.", "Le nombre d'interruptions par seconde."], 0],
+[2, "Que représente une configuration UART 8N1 ?", ["8 bits de données, aucune parité, 1 bit d'arrêt.", "8 bits de données, parité négative, 1 bit d'arrêt.", "8 bits d'adresse, aucune donnée, 1 bit de synchronisation.", "8 bits de données, 1 bit de parité, aucun bit d'arrêt."], 0],
+[2, "Quel capteur équipe la carte UCA21 pour mesurer l'accélération ?", ["SHTC3.", "LTR-303A.", "KXTJ3-1057.", "MCP73831."], 2],
+[2, "Quel capteur mesure la température et l'humidité sur la carte UCA21 ?", ["SHTC3.", "LTR-303A.", "KXTJ3-1057.", "WS2812-2020."], 0],
+[2, "Quel composant mesure la lumière sur la carte UCA21 ?", ["MCP73831.", "LTR-303A.", "SX1276.", "ATMega328pb."], 1],
+[2, "Combien de LED RGB WS2812-2020 sont présentes sur la carte UCA21 ?", ["3.", "8.", "16.", "21."], 3],
+[2, "Quelle est la consommation du mode sommeil optimisé de la carte UCA21 ?", ["5 µA.", "5 mA.", "50 mA.", "100 mA."], 0],
+[2, "À quoi sert le VSWR meter mentionné dans la description de la carte ?", ["Mesurer le rapport d'ondes stationnaires en tension d'un système RF.", "Mesurer la température ambiante.", "Mesurer la vitesse d'un processeur.", "Mesurer la capacité de stockage."], 0],
+[2, "Quelle est la plage de fréquence du module RFM95W généralement associée à la version 868 MHz ?", ["433 MHz uniquement.", "868 MHz.", "2,4 GHz uniquement.", "5 GHz."], 1],
+[2, "Quelle est la plage de puissance d'émission programmable mentionnée pour le RFM95W ?", ["−20 à 0 dBm.", "0 à 5 dBm.", "+5 à +20 dBm.", "+30 à +50 dBm."], 2],
+[2, "Quelle est la puissance maximale correspondant à 20 dBm ?", ["1 mW.", "10 mW.", "100 mW.", "1 W."], 2],
+[2, "Quelle portée approximative est indiquée pour le RFM95W ?", ["20 m.", "200 m.", "2 km.", "20 km garantie."], 2],
+[2, "Pourquoi la portée LoRa peut-elle varier ?", ["En fonction des bâtiments, de la fréquence et de l'environnement radio.", "Uniquement selon la couleur du circuit.", "Uniquement selon la marque de l'ordinateur.", "Elle ne varie jamais."], 0],
+[3, "Pourquoi le RSSI est-il généralement négatif en dBm ?", ["Parce que le signal reçu est généralement inférieur à 1 mW.", "Parce que le signal est toujours nul.", "Parce que la puissance ne peut jamais être positive.", "Parce que le récepteur ne fonctionne pas."], 0],
+[3, "Un RSSI de −40 dBm est-il meilleur que −100 dBm ?", ["Oui, car il est plus proche de zéro.", "Non, car il est plus négatif.", "Les deux sont identiques.", "Impossible de comparer."], 0],
+[3, "À quoi sert le modèle OSI ?", ["À organiser les communications réseau en sept couches fonctionnelles.", "À définir les caractéristiques d'une batterie.", "À programmer un microcontrôleur.", "À mesurer le signal radio."], 0],
+[3, "Quelle couche OSI est responsable de la transmission physique des bits ?", ["Application.", "Transport.", "Physique.", "Session."], 2],
+[3, "Quelle couche OSI gère les adresses MAC et les trames ?", ["Liaison de données.", "Réseau.", "Présentation.", "Application."], 0],
+[3, "Quelle couche OSI gère le routage et l'adressage IP ?", ["Session.", "Réseau.", "Transport.", "Physique."], 1],
+[3, "Quelle couche OSI assure notamment la communication de bout en bout avec TCP et UDP ?", ["Transport.", "Liaison.", "Présentation.", "Application."], 0],
+[3, "Quelle couche OSI gère les dialogues et les sessions entre applications ?", ["Session.", "Réseau.", "Physique.", "Liaison."], 0],
+[3, "Quel est le rôle de la couche Présentation ?", ["Gérer la représentation, le formatage et éventuellement le chiffrement des données.", "Router les paquets IP.", "Gérer les connexions électriques.", "Contrôler les adresses MAC."], 0],
+[3, "Quel est le rôle de la couche Application ?", ["Fournir des services réseau aux applications.", "Transmettre les signaux électriques sur le câble.", "Gérer les trames Ethernet.", "Contrôler les fréquences radio."], 0],
+[3, "À quelle couche appartient Ethernet dans le modèle OSI ?", ["Couche 1 uniquement.", "Couche 2 principalement.", "Couche 4.", "Couche 7."], 1],
+[3, "À quelle couche appartient ARP ?", ["Réseau / interface entre réseau et liaison selon les modèles.", "Application uniquement.", "Transport uniquement.", "Présentation uniquement."], 0],
+[3, "Quel protocole permet de transférer des pages Web de manière sécurisée ?", ["HTTP.", "HTTPS.", "FTP.", "Telnet."], 1],
+[3, "Que signifie SMTP ?", ["Simple Mail Transfer Protocol.", "Serial Message Transfer Protocol.", "Secure Machine Transmission Process.", "System Management Transport Protocol."], 0],
+[3, "Quel protocole est utilisé pour le transfert de fichiers ?", ["FTP.", "ARP.", "ICMP.", "I2C."], 0],
+[3, "Quel est le rôle de DNS ?", ["Traduire les noms de domaine en adresses IP.", "Mesurer la puissance radio.", "Convertir UDP en TCP.", "Gérer les capteurs de température."], 0],
+[3, "Quelle est la taille d'une adresse IPv4 ?", ["16 bits.", "32 bits.", "64 bits.", "128 bits."], 1],
+[3, "Quelle est la taille d'une adresse IPv6 ?", ["32 bits.", "48 bits.", "64 bits.", "128 bits."], 3],
+[3, "Quel est l'intérêt principal d'IPv6 pour l'IoT ?", ["Un espace d'adressage beaucoup plus important.", "Une suppression de toutes les communications radio.", "Une diminution de la portée des capteurs.", "Une obligation d'utiliser TCP."], 0],
+[3, "Que signifie 6LoWPAN ?", ["IPv6 over Low-Power Wireless Personal Area Networks.", "Six Local Wireless Protocol Applications Network.", "Low Power Wide Area Network version 6.", "Six Layer Wireless Protocol Access Node."], 0],
+[3, "Quel est l'intérêt de 6LoWPAN ?", ["Adapter IPv6 aux réseaux sans fil à faibles ressources.", "Remplacer les capteurs par des serveurs.", "Augmenter la taille des messages vidéo.", "Supprimer le besoin d'adresses IP."], 0],
+[3, "Quelle différence principale existe entre TCP et UDP ?", ["TCP est orienté connexion et fournit des mécanismes de fiabilité ; UDP est sans connexion et plus léger.", "UDP est toujours plus fiable que TCP.", "TCP ne transmet pas de données.", "Les deux sont identiques."], 0],
+[3, "Quel protocole est préférable lorsque la fiabilité et l'ordre des données sont prioritaires ?", ["UDP.", "TCP.", "UART.", "SPI."], 1],
+[3, "Quel protocole est adapté à une communication légère lorsque l'application peut tolérer des pertes ?", ["TCP obligatoirement.", "UDP.", "FTP.", "SMTP."], 1],
+[3, "Pourquoi TCP/IP est-il important dans l'architecture IoT ?", ["Il permet l'interconnexion des réseaux et des équipements hétérogènes.", "Il fonctionne uniquement sur les capteurs analogiques.", "Il remplace tous les protocoles applicatifs.", "Il supprime la nécessité d'une passerelle."], 0],
+[4, "Que signifie CoAP ?", ["Constrained Application Protocol.", "Connected Application Process.", "Communication over Access Protocol.", "Constrained Automatic Platform."], 0],
+[4, "Pour quels équipements CoAP a-t-il été conçu ?", ["Les appareils très puissants avec beaucoup de mémoire.", "Les nœuds et réseaux contraints de l'IoT.", "Les ordinateurs de bureau exclusivement.", "Les serveurs vidéo."], 1],
+[4, "Quelle configuration de ressources est donnée comme exemple de cible pour CoAP ?", ["10 Ko de RAM et 100 Ko d'espace de code.", "100 Mo de RAM et 10 Go de code.", "1 Go de RAM et 100 Go de code.", "1 To de RAM."], 0],
+[4, "Quel modèle architectural utilise CoAP ?", ["REST.", "Publication-abonnement.", "Pair-à-pair exclusivement.", "Maître-esclave exclusivement."], 0],
+[4, "Quel élément identifie une ressource CoAP ?", ["Une URL.", "Une adresse MAC uniquement.", "Un numéro de série UART.", "Un identifiant RSSI."], 0],
+[4, "Quelle méthode CoAP permet de récupérer une ressource ?", ["PUT.", "GET.", "DELETE.", "POST."], 1],
+[4, "Quelle méthode CoAP permet de modifier ou créer une ressource à une adresse connue ?", ["GET.", "PUT.", "TRACE.", "PING."], 1],
+[4, "Quelle méthode CoAP est généralement utilisée pour créer ou traiter une ressource ?", ["POST.", "GET.", "DELETE.", "CONNECT."], 0],
+[4, "Quelle méthode CoAP permet de supprimer une ressource ?", ["POST.", "PUT.", "DELETE.", "GET."], 2],
+[4, "Pourquoi CoAP utilise-t-il UDP ?", ["Pour limiter la complexité et les ressources nécessaires au transport.", "Parce que UDP garantit la livraison.", "Parce que TCP ne fonctionne pas avec IP.", "Parce que UDP chiffre automatiquement les données."], 0],
+[4, "Quelle est la taille de l'en-tête fixe CoAP ?", ["2 octets.", "4 octets.", "8 octets.", "16 octets."], 1],
+[4, "Quel avantage offre un en-tête CoAP compact ?", ["Réduire la taille des messages et la fragmentation.", "Augmenter la taille des paquets.", "Obliger les appareils à utiliser plus de mémoire.", "Supprimer l'adressage IP."], 0],
+[4, "Que signifie M2M ?", ["Machine-to-Machine.", "Mobile-to-Mobile.", "Message-to-Message.", "Memory-to-Memory."], 0],
+[4, "Parmi ces exemples, lequel correspond à une application M2M de CoAP ?", ["Smart City.", "Énergie intelligente.", "Automatisation des bâtiments.", "Toutes les réponses précédentes."], 3],
+[4, "Quelle sécurité est mentionnée dans la présentation de CoAP ?", ["Clés RSA de 3072 bits.", "Clés RSA de 32 bits uniquement.", "Absence totale de sécurité.", "Chiffrement uniquement par Bluetooth."], 0],
+[4, "Que signifie MQTT ?", ["Message Queuing Telemetry Transport.", "Machine Query Transfer Technology.", "Message Quality Transmission Tool.", "Multiple Queue Telemetry Terminal."], 0],
+[4, "À quelle catégorie de middleware MQTT appartient-il ?", ["Middleware événementiel.", "Middleware matériel.", "Middleware analogique.", "Middleware de stockage uniquement."], 0],
+[4, "Quel modèle MQTT utilise-t-il ?", ["Publication-abonnement.", "Client-serveur sans intermédiaire.", "Maître-esclave uniquement.", "Communication série synchrone."], 0],
+[4, "Quel est l'avantage du découplage entre éditeur et abonné ?", ["L'émetteur et le récepteur n'ont pas besoin de se connaître directement.", "Tous les appareils doivent être connectés directement entre eux.", "Le broker devient inutile.", "Les messages ne peuvent plus être distribués."], 0],
+[4, "Quel est le rôle du topic MQTT ?", ["Identifier le sujet auquel un message est publié.", "Identifier la batterie du capteur.", "Définir l'adresse MAC du broker.", "Mesurer la puissance du signal."], 0],
+[4, "Quel est le rôle d'un broker MQTT ?", ["Distribuer les messages aux abonnés des topics concernés.", "Convertir les signaux analogiques.", "Mesurer la température.", "Alimenter les capteurs."], 0],
+[4, "Quelle est la taille de l'en-tête fixe MQTT ?", ["2 octets.", "4 octets.", "8 octets.", "16 octets."], 0],
+[4, "Quelle est la taille maximale de la charge utile indiquée dans le cours ?", ["256 Ko.", "256 Mo.", "2 Go.", "64 Ko."], 1],
+[4, "Pourquoi MQTT est-il qualifié de protocole binaire ?", ["Parce que ses éléments de contrôle sont représentés par des octets binaires.", "Parce que ses messages sont obligatoirement des fichiers texte.", "Parce qu'il utilise uniquement des signaux analogiques.", "Parce qu'il ne possède pas d'en-tête."], 0],
+[4, "Quel paquet MQTT est envoyé par le client pour établir une connexion ?", ["CONNECT.", "PUBLISH.", "SUBSCRIBE.", "DISCONNECT."], 0],
+[4, "Quel paquet confirme l'établissement de la connexion MQTT ?", ["CONNACK.", "PUBACK.", "SUBACK.", "UNSUBACK."], 0],
+[4, "Quel paquet permet à un client de s'abonner à un topic ?", ["PUBLISH.", "SUBSCRIBE.", "CONNECT.", "PINGREQ."], 1],
+[4, "Quel paquet confirme un abonnement ?", ["SUBACK.", "PUBACK.", "CONNACK.", "PINGRESP."], 0],
+[4, "Quel paquet permet de publier un message ?", ["PUBLISH.", "SUBSCRIBE.", "UNSUBSCRIBE.", "DISCONNECT."], 0],
+[4, "Quel paquet est associé à l'accusé de réception d'une publication en QoS 1 ?", ["PUBACK.", "PUBREC.", "PUBREL.", "PUBCOMP."], 0],
+[4, "Quel niveau QoS correspond à une livraison au maximum une fois ?", ["QoS 0.", "QoS 1.", "QoS 2.", "QoS 3."], 0],
+[4, "Quel niveau QoS correspond à une livraison au moins une fois ?", ["QoS 0.", "QoS 1.", "QoS 2.", "QoS 3."], 1],
+[4, "Quel niveau QoS garantit une livraison exactement une fois au niveau du protocole ?", ["QoS 0.", "QoS 1.", "QoS 2.", "QoS 3."], 2],
+[4, "Quelle séquence de paquets est utilisée pour QoS 2 ?", ["PUBLISH, PUBACK.", "PUBLISH, PUBREC, PUBREL, PUBCOMP.", "CONNECT, CONNACK.", "SUBSCRIBE, SUBACK."], 1],
+[4, "Quel paquet permet à un client de se désabonner d'un topic ?", ["UNSUBSCRIBE.", "SUBSCRIBE.", "PUBLISH.", "PUBREL."], 0],
+[4, "Quel paquet confirme le désabonnement ?", ["UNSUBACK.", "PUBACK.", "CONNACK.", "PINGRESP."], 0],
+[4, "Quel est le rôle de PINGREQ et PINGRESP ?", ["Vérifier ou maintenir l'activité de la connexion.", "Publier une température.", "Créer un topic.", "Supprimer un broker."], 0],
+[4, "Pourquoi MQTT n'est-il pas nécessairement utilisé sur toutes les parties d'un réseau IoT ?", ["Certaines parties du réseau sont trop simples, peu coûteuses ou contraintes énergétiquement.", "MQTT ne peut jamais fonctionner avec Internet.", "MQTT est uniquement un protocole série.", "MQTT ne permet pas de publier des données."], 0],
+[4, "Dans l'application Smart City du cours, quel type de données les nœuds peuvent-ils collecter ?", ["Température et humidité.", "Uniquement des images satellites.", "Uniquement des données bancaires.", "Des fichiers vidéo."], 0],
+[4, "Quel est l'ordre de grandeur du nombre de nœuds évoqué pour l'application Smart City ?", ["10.", "100.", "1 000 000.", "1 milliard."], 1],
+[5, "Quelle est la définition générale d'un middleware ?", ["Une couche logicielle intermédiaire facilitant la communication entre composants.", "Un composant électrique placé entre une batterie et un capteur.", "Un protocole radio de longue portée.", "Un système de stockage uniquement."], 0],
+[5, "Quel problème principal les middlewares IoT cherchent-ils à résoudre ?", ["L'hétérogénéité des appareils, plateformes et applications.", "L'absence de signaux analogiques.", "Le manque de batteries lithium.", "L'absence de processeurs."], 0],
+[5, "Pourquoi l'hétérogénéité constitue-t-elle un problème dans l'IoT ?", ["Les objets utilisent des technologies, protocoles et capacités différents.", "Tous les objets utilisent exactement les mêmes composants.", "Tous les objets possèdent une mémoire illimitée.", "Tous les objets fonctionnent à la même fréquence."], 0],
+[5, "Quelle catégorie de middleware est associée à MQTT ?", ["Événementiel.", "Orienté matériel.", "Analogique.", "Sans fil uniquement."], 0],
+[5, "Quel est l'intérêt d'un middleware orienté services ?", ["Organiser les fonctionnalités sous forme de services accessibles aux applications.", "Remplacer les capteurs.", "Gérer exclusivement les fréquences radio.", "Mesurer le RSSI."], 0],
+[5, "Quel est le rôle d'un middleware orienté messages ?", ["Faciliter l'échange de messages entre composants.", "Convertir les batteries.", "Contrôler les LED.", "Mesurer les températures."], 0],
+[5, "Quel est le rôle d'un middleware orienté composants ?", ["Faciliter l'intégration et la réutilisation de composants logiciels.", "Remplacer les couches OSI.", "Gérer uniquement les adresses IP.", "Mesurer les tensions."], 0],
+[5, "Quel est le rôle d'un middleware orienté données ?", ["Faciliter l'accès, l'échange et la gestion des données.", "Gérer uniquement les signaux radio.", "Remplacer le processeur.", "Contrôler les interruptions."], 0],
+[5, "Pourquoi n'existe-t-il pas un middleware universel idéal pour toutes les architectures IoT ?", ["Les besoins et contraintes des architectures sont très différents.", "Tous les objets utilisent MQTT.", "Les middlewares ne fonctionnent pas avec les réseaux.", "Les capteurs n'ont pas besoin de communication."], 0],
+[5, "Quel est l'intérêt d'utiliser un middleware seulement sur certaines parties du réseau ?", ["Limiter la complexité et la consommation dans les parties les plus contraintes.", "Supprimer toutes les passerelles.", "Empêcher les objets de communiquer.", "Augmenter systématiquement la quantité de données transmises."], 0],
+[6, "Quelles sont les quatre grandes façons dont l'IoT consomme de l'énergie présentées dans le cours ?", ["Data centers, communications M2M, énergie incarnée et fonctionnement des appareils.", "Wi-Fi, Bluetooth, Ethernet et USB.", "RAM, ROM, Flash et CPU.", "TCP, UDP, MQTT et CoAP."], 0],
+[6, "Pourquoi les Data Centers consomment-ils beaucoup d'énergie dans un monde IoT ?", ["Ils stockent et traitent les énormes volumes de données produits par les objets connectés.", "Ils alimentent directement chaque capteur.", "Ils remplacent les réseaux sans fil.", "Ils ne fonctionnent que quelques secondes par jour."], 0],
+[6, "Quelle comparaison est mentionnée dans l'étude de 2014 sur les Data Centers américains ?", ["Leur consommation pouvait alimenter tous les foyers de New York pendant deux ans.", "Leur consommation était équivalente à celle d'un seul foyer.", "Ils ne consommaient aucune énergie.", "Leur consommation était inférieure à celle d'un smartphone."], 0],
+[6, "Pourquoi les communications M2M peuvent-elles devenir très énergivores ?", ["À cause du très grand nombre de transmissions cumulées.", "Parce que chaque message nécessite obligatoirement un serveur physique dédié.", "Parce que les données ne peuvent pas être compressées.", "Parce que les objets ne peuvent communiquer qu'en Wi-Fi."], 0],
+[6, "Quelle proportion du trafic Internet total pourrait représenter les communications M2M selon la projection citée dans le cours ?", ["5 %.", "15 %.", "Environ 45 % ou plus.", "100 % exactement."], 2],
+[6, "Parmi ces exemples, lesquels sont cités comme applications M2M fortement consommatrices de données ?", ["Voitures autonomes.", "UAV (drones).", "Dispositifs médicaux portables.", "Toutes les réponses précédentes."], 3],
+[6, "Que signifie UAV ?", ["Unmanned Aerial Vehicle.", "Universal Analog Voltage.", "Unified Application Variable.", "Universal Access Verification."], 0],
+[6, "Que signifie l'énergie incarnée (embodied energy) ?", ["L'énergie nécessaire à la fabrication d'un équipement.", "L'énergie consommée uniquement lors d'une transmission.", "L'énergie contenue dans une batterie.", "L'énergie consommée par un serveur pendant une requête."], 0],
+[6, "Pourquoi la fabrication des composants électroniques est-elle particulièrement énergivore ?", ["Elle nécessite des procédés complexes de fabrication des semi-conducteurs.", "Elle ne nécessite aucune matière première.", "Elle utilise uniquement de l'énergie solaire.", "Elle ne nécessite pas de machines industrielles."], 0],
+[6, "Quel ordre de grandeur est mentionné pour l'énergie de fabrication d'un semi-conducteur par rapport à certains procédés de fabrication conventionnels ?", ["Jusqu'à 6 ordres de grandeur.", "Jusqu'à 2 %.", "Exactement 10 fois.", "Moins de 1 %."], 0],
+[6, "Quelle projection est mentionnée concernant le nombre d'appareils sans fil possédés par personne dans un monde 5G ?", ["1 à 2.", "5 à 6.", "20 à 30.", "100."], 1],
+[6, "Pourquoi les petites cellules (small cells) sont-elles déployées dans les réseaux 5G ?", ["Pour répondre aux besoins de capacité et de couverture liés au trafic.", "Pour supprimer les Data Centers.", "Pour remplacer les batteries des capteurs.", "Pour réduire le nombre de connexions."], 0],
+[6, "Quels éléments faut-il connaître pour estimer la consommation énergétique d'un nœud IoT ?", ["Les actions effectuées.", "Le modèle de communication.", "Les protocoles utilisés.", "Toutes les réponses précédentes."], 3],
+[6, "Pourquoi un capteur Wi-Fi peut-il consommer différemment d'un capteur Zigbee ?", ["Les technologies et leurs modes de communication ont des caractéristiques énergétiques différentes.", "Wi-Fi et Zigbee utilisent obligatoirement la même puissance.", "La consommation dépend uniquement de la couleur du capteur.", "Les deux technologies ne transmettent pas de données."], 0],
+[6, "Dans une expérience avec trois nœuds LoRaWAN, quel élément est étudié ?", ["La consommation énergétique des nœuds eux-mêmes.", "Uniquement la température extérieure.", "La consommation d'un ordinateur portable.", "La vitesse d'un serveur Web."], 0],
+[6, "Pourquoi le moment de réception d'un message peut-il influencer la consommation ?", ["Parce que les nœuds peuvent avoir des périodes d'écoute et de réception différentes.", "Parce que les messages reçus n'ont aucune influence énergétique.", "Parce que la batterie change de capacité selon le jour.", "Parce que le RSSI devient positif."], 0],
+[6, "Que signifie un hotspot thermique dans un circuit ?", ["Une zone localisée où la température est particulièrement élevée.", "Un point d'accès Wi-Fi.", "Une zone où la mémoire est vide.", "Un capteur de température."], 0],
+[6, "Pourquoi la réduction des pics de puissance est-elle importante ?", ["Pour limiter la chaleur et les contraintes sur les circuits.", "Pour augmenter systématiquement la tension.", "Pour empêcher les capteurs de fonctionner.", "Pour supprimer la mémoire Flash."], 0],
+[6, "Quels sont les deux types de puissance électrique considérés au niveau matériel ?", ["Statique et dynamique.", "Analogique et binaire.", "TCP et UDP.", "Active et passive uniquement."], 0],
+[6, "Quelle puissance est liée aux commutations des transistors et à leur activité ?", ["Puissance statique.", "Puissance dynamique.", "Puissance mécanique.", "Puissance thermique uniquement."], 1],
+[6, "Quelle puissance est liée aux courants de fuite et à la consommation même sans commutation ?", ["Puissance dynamique.", "Puissance statique.", "Puissance radio.", "Puissance de transmission uniquement."], 1],
+[6, "Quelle relation simplifiée décrit la puissance dynamique d'un circuit CMOS ?", ["P = C·V·f.", "P = C·V²·f.", "P = C·V²/f.", "P = V²·f/C."], 1],
+[6, "Dans la relation de puissance dynamique, que représente C ?", ["La capacité commutée.", "Le nombre de capteurs.", "La vitesse du réseau.", "La température."], 0],
+[6, "Dans la relation de puissance dynamique, que représente f ?", ["La fréquence de commutation.", "La fréquence de réception GPS uniquement.", "La fréquence du réseau Wi-Fi uniquement.", "La capacité de la batterie."], 0],
+[6, "Quel est l'effet d'une diminution de la tension V sur la puissance dynamique, toutes choses égales par ailleurs ?", ["Elle diminue selon le carré de la tension.", "Elle augmente selon le carré de la tension.", "Elle ne change jamais.", "Elle devient infinie."], 0],
+[6, "Pourquoi diminuer la fréquence du processeur peut-il réduire la consommation ?", ["Parce que la fréquence de commutation diminue.", "Parce que le processeur possède davantage de mémoire.", "Parce que le Wi-Fi est supprimé.", "Parce que la tension devient nécessairement négative."], 0],
+[6, "Quels sont les modes de fonctionnement considérés dans l'étude énergétique du système d'exploitation ?", ["Idle, Wait et Run.", "Send, Receive et Delete.", "TCP, UDP et HTTP.", "Publish, Subscribe et Broker."], 0],
+[6, "Que signifie le mode Idle ?", ["Le processeur n'effectue pas de tâche active, mais le système reste disponible.", "Le processeur est toujours à pleine puissance.", "Le système est définitivement arrêté.", "Le capteur transmet en permanence."], 0],
+[6, "Que signifie le mode Run ?", ["Le processeur exécute des instructions.", "Le système est complètement hors tension.", "La batterie est en recharge uniquement.", "Le réseau est déconnecté."], 0],
+[6, "Quel est l'objectif d'un mode Sleep ?", ["Réduire la consommation lorsqu'aucun traitement n'est nécessaire.", "Augmenter la fréquence du CPU.", "Envoyer davantage de messages.", "Augmenter le RSSI."], 0],
+[6, "Qu'est-ce qu'un estimateur d'énergie ?", ["Un outil permettant d'évaluer la consommation énergétique d'un système.", "Un capteur de température.", "Un protocole de transport.", "Une mémoire non volatile."], 0],
+[6, "Pourquoi faut-il considérer l'application logicielle lors de l'optimisation énergétique ?", ["Les algorithmes et les tâches exécutées influencent la consommation.", "Les logiciels n'ont aucun effet sur la consommation.", "Seul le matériel consomme de l'énergie.", "Le logiciel détermine uniquement la couleur des LED."], 0],
+[6, "Quel est le compromis possible entre réduction de puissance et performances ?", ["Une réduction de puissance peut augmenter le temps d'exécution.", "Une réduction de puissance augmente toujours les performances.", "La puissance n'influence jamais le temps d'exécution.", "La réduction de puissance supprime automatiquement les erreurs."], 0],
+[6, "Que signifie Energy Harvesting ?", ["Récupération d'énergie à partir de sources environnantes.", "Suppression de toutes les sources d'énergie.", "Augmentation artificielle de la fréquence CPU.", "Stockage des données dans le cloud."], 0],
+[6, "Quelles sources peuvent être utilisées pour récupérer de l'énergie dans un système IoT ?", ["Lumière solaire.", "Vibrations.", "Différences de température ou énergie RF.", "Toutes les réponses précédentes."], 3],
+[6, "Quel est l'objectif de l'Energy Neutral Operation ?", ["Équilibrer en moyenne l'énergie récoltée et l'énergie consommée.", "Consommer davantage que l'énergie disponible.", "Ne jamais utiliser de batterie.", "Fonctionner uniquement lorsque le processeur est à pleine puissance."], 0],
+[6, "Quelle relation caractérise l'équilibre énergétique recherché ?", ["Énergie récoltée supérieure à zéro uniquement.", "Énergie récoltée = énergie consommée en moyenne.", "Énergie consommée = 0 obligatoirement.", "Énergie récoltée inférieure à l'énergie consommée en permanence."], 1],
+[6, "Dans le graphique de l'opération énergétiquement neutre, vers quelle valeur la tension Vs converge-t-elle ?", ["VRef.", "0 V obligatoirement.", "La tension maximale de la batterie.", "Une valeur négative constante."], 0],
+[6, "Quels niveaux doivent être considérés pour optimiser l'énergie d'un réseau IoT selon la conclusion ?", ["Architecture, système d'exploitation et application.", "Uniquement le matériel.", "Uniquement la batterie.", "Uniquement le protocole radio."], 0],
+[6, "Quelle combinaison de protocoles est recommandée dans la conclusion pour des communications légères ?", ["UDP/IP avec CoAP.", "TCP avec FTP obligatoirement.", "UART avec HTTP.", "SPI avec SMTP."], 0]
+];
+
+const BANKS=[{name:"Série 1",parts:PARTS1,Q:Q1},{name:"Série 2",parts:PARTS2,Q:Q2}];
+BANKS.forEach(b=>b.Q.forEach((q,i)=>q.id=i));
+let bank=BANKS[0];
+
+const $=s=>document.querySelector(s);
+const L=["A","B","C","D"];
+const screens={home:$("#home"),quiz:$("#quiz"),result:$("#result")};
+function show(n){for(const k in screens)screens[k].hidden=(k!==n);window.scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let pool=[],pos=0,score=0,locked=false,log=[],cur=null;
+
+// Accueil
+const partsEl=$("#parts"),bankEl=$("#banks");
+BANKS.forEach((b,k)=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="bankbtn";btn.dataset.k=k;
+  btn.textContent=b.name+" · "+b.Q.length+" questions";
+  btn.addEventListener("click",()=>setBank(k));bankEl.append(btn);
+});
+function setBank(k){
+  bank=BANKS[k];
+  [...bankEl.children].forEach((b,i)=>b.setAttribute("aria-pressed",i===k?"true":"false"));
+  $("#lead").textContent=bank.Q.length+" questions, une seule bonne réponse chacune. Choisis les parties à réviser, réponds, et la correction s'affiche tout de suite.";
+  buildParts();updateCount();
+}
+function buildParts(){
+  partsEl.textContent="";
+  bank.parts.forEach((name,p)=>{
+    const n=bank.Q.filter(q=>q[0]===p).length;
+    const li=document.createElement("li");
+    const lab=document.createElement("label");
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.id="part"+p;cb.value=p;
+    const t=document.createElement("span");t.className="t";t.textContent="Partie "+(p+1)+" · "+name;
+    const c=document.createElement("span");c.className="n";c.textContent=n+" q.";
+    lab.append(cb,t,c);li.append(lab);partsEl.append(li);
+    cb.addEventListener("change",updateCount);
+  });
+}
+function selectedParts(){return [...partsEl.querySelectorAll("input:checked")].map(i=>+i.value)}
+function updateCount(){
+  const s=selectedParts();const n=bank.Q.filter(q=>s.includes(q[0])).length;
+  $("#count").textContent=n+" question"+(n>1?"s":"");
+  $("#start").disabled=n===0;
+}
+$("#toggleAll").addEventListener("click",()=>{
+  const boxes=[...partsEl.querySelectorAll("input")];
+  const all=boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);updateCount();
+});
+setBank(0);
+
+function begin(list){
+  pool=$("#shuffle").checked?shuffle(list):list.slice();
+  pos=0;score=0;log=[];render();show("quiz");
+}
+$("#start").addEventListener("click",()=>{
+  const s=selectedParts();begin(bank.Q.filter(q=>s.includes(q[0])));
+});
+
+function render(){
+  const q=pool[pos];locked=false;
+  const idx=q[2].map((_,i)=>i);
+  const keepOrder=q[2].some(t=>/^Toutes les réponses/.test(t));
+  const order=($("#shuffleAns").checked&&!keepOrder)?shuffle(idx):idx;
+  cur={order:order,good:order.indexOf(q[3])};
+  $("#qpart").textContent="Partie "+(q[0]+1);
+  $("#qcount").textContent="Question "+(pos+1)+" / "+pool.length;
+  $("#qscore").textContent="Score "+score;
+  $("#bar").style.width=(pos/pool.length*100)+"%";
+  $("#qtext").textContent=q[1];
+  const ul=$("#choices");ul.textContent="";
+  order.forEach((oi,i)=>{
+    const li=document.createElement("li");
+    const b=document.createElement("button");b.type="button";b.className="choice";
+    const l=document.createElement("span");l.className="l";l.textContent=L[i];
+    const t=document.createElement("span");t.textContent=q[2][oi];
+    b.append(l,t);b.addEventListener("click",()=>answer(i));li.append(b);ul.append(li);
+  });
+  const v=$("#verdict");v.textContent="";v.className="verdict";
+  $("#next").hidden=true;
+}
+function answer(i){
+  if(locked)return;locked=true;
+  const q=pool[pos],good=cur.good,ok=i===good;
+  if(ok)score++;
+  log.push({q:q,chosenText:q[2][cur.order[i]],ok:ok});
+  const btns=[...document.querySelectorAll(".choice")];
+  btns.forEach((b,k)=>{b.disabled=true;if(k===good)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+  const v=$("#verdict");
+  v.className="verdict "+(ok?"ok":"bad");
+  v.textContent=ok?"Correct.":"Faux. Bonne réponse : "+L[good]+".";
+  $("#qscore").textContent="Score "+score;
+  $("#bar").style.width=((pos+1)/pool.length*100)+"%";
+  const nx=$("#next");nx.hidden=false;nx.textContent=pos+1>=pool.length?"Voir le résultat":"Suivante";nx.focus();
+}
+function next(){
+  if(!locked)return;
+  pos++;if(pos>=pool.length)finish();else render();
+}
+$("#next").addEventListener("click",next);
+$("#quit").addEventListener("click",()=>{log.length?finish():show("home")});
+document.addEventListener("keydown",e=>{
+  if(screens.quiz.hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toUpperCase();
+  if(!locked&&L.includes(k)){answer(L.indexOf(k));e.preventDefault()}
+  else if(locked&&(e.key==="ArrowRight")){next();e.preventDefault()}
+});
+
+function finish(){
+  const total=log.length,pct=Math.round(score/total*100);
+  $("#rscore").textContent=score+" / "+total;
+  const msg=pct>=90?"Très solide. Il ne reste que des détails à revoir.":pct>=70?"Bonne base. Reprends les erreurs ci-dessous.":pct>=50?"La moitié est acquise. Refais tes erreurs puis une nouvelle série.":"Relis les diapositives des parties les plus faibles, puis recommence.";
+  $("#rmsg").textContent=pct+" % de réussite. "+msg;
+  const bd=$("#breakdown");bd.textContent="";
+  bank.parts.forEach((name,p)=>{
+    const items=log.filter(x=>x.q[0]===p);if(!items.length)return;
+    const good=items.filter(x=>x.ok).length;
+    const li=document.createElement("li");
+    const h=document.createElement("div");h.className="h";
+    const a=document.createElement("span");a.textContent="Partie "+(p+1)+" · "+name;
+    const b=document.createElement("span");b.textContent=good+" / "+items.length;
+    h.append(a,b);
+    const bar=document.createElement("div");bar.className="bar";
+    const i=document.createElement("i");i.style.width=(good/items.length*100)+"%";bar.append(i);
+    li.append(h,bar);bd.append(li);
+  });
+  const wrong=log.filter(x=>!x.ok);
+  const ul=$("#errs");ul.textContent="";
+  wrong.forEach(x=>{
+    const li=document.createElement("li");
+    const q=document.createElement("p");q.className="q";q.textContent=x.q[1];
+    const a=document.createElement("p");a.className="a";
+    const bold=document.createElement("b");bold.textContent=x.q[2][x.q[3]];
+    a.append("Réponse : ",bold,". Tu as choisi : "+x.chosenText);
+    li.append(q,a);ul.append(li);
+  });
+  $("#errPanel").hidden=wrong.length===0;
+  $("#retryWrong").hidden=wrong.length===0;
+  show("result");
+}
+$("#retryWrong").addEventListener("click",()=>begin(log.filter(x=>!x.ok).map(x=>x.q)));
+$("#again").addEventListener("click",()=>show("home"));
+</script>
