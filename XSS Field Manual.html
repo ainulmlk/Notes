@@ -1,7 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>XSS Field Manual</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A 20-entry reference of XSS vulnerability types (reflected, stored, DOM-based: attribute, event-handler, template-literal, CSS, comment, postMessage, srcdoc, URL-scheme, innerHTML/outerHTML/document.write/insertAdjacentHTML/createContextualFragment sinks). Looks like a color-coded lab notebook of filterable index cards. Each card covers a test probe, where the bug lives, what to spot in source code, an exploit payload, and the fix. Also called: XSS cheat sheet, injection playbook, pentest XSS reference.">
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>XSS Field Manual</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="claude:search" content="A 20-entry reference of XSS vulnerability types (reflected, stored, DOM-based: attribute, event-handler, template-literal, CSS, comment, postMessage, srcdoc, URL-scheme, innerHTML/outerHTML/document.write/insertAdjacentHTML/createContextualFragment sinks). Looks like a color-coded lab notebook of filterable index cards. Each card covers a test probe, where the bug lives, what to spot in source code, an exploit payload, and the fix. Also called: XSS cheat sheet, injection playbook, pentest XSS reference.">
 <style>
   /* Layout: hero band + sticky filter rail + responsive card grid of 20 collapsible lab entries */
   :root{
@@ -188,6 +192,8 @@
 
   @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
 </style>
+</head>
+<body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -244,7 +250,7 @@
       test:"Submit <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> into any field that gets echoed back on the same response.",
       find:"URL params or form fields that print straight back into the page body on submit &mdash; search results, error messages, “you searched for…” banners.",
       source:"echo $_GET['q']; &mdash; or a template rendering a request value with no escape filter / autoescape disabled.",
-      payload:"<script>alert(1)<\/script>",
+      payload:"<scr"+"ipt>alert(1)<"+"/script>",
       payloadNote:"If &lt;script&gt; is stripped, fall back to <code>&lt;img src=x onerror=alert(1)&gt;</code>.",
       fix:"HTML-encode all dynamic output (&amp;, &lt;, &gt;, &quot;, &#39;) before it reaches the page; use your framework's autoescaping and add a CSP as defense-in-depth."},
 
@@ -252,7 +258,7 @@
       test:"Save a marker like <code>xsstest123</code> into a comment/bio/message field, then reload the page or visit it from elsewhere.",
       find:"Any DB-backed field (comments, profile bio, chat messages) that gets displayed back on a <em>different</em> page view, not just the immediate response.",
       source:"innerHTML = comment.text; &mdash; or a server template rendering a stored value with no output encoding.",
-      payload:"<script>alert(document.domain)<\/script>",
+      payload:"<scr"+"ipt>alert(document.domain)<"+"/script>",
       payloadNote:"Using <code>document.domain</code> instead of a bare literal proves the script runs in the page's own origin.",
       fix:"Encode on output, every time the value is rendered &mdash; not just once on input. If rich text is genuinely required, sanitize with an allowlist library (e.g. DOMPurify) server- and client-side."},
 
@@ -300,7 +306,7 @@
       test:"Type <code>&lt;b&gt;test&lt;/b&gt;</code> &mdash; if it renders bold instead of showing literal tags, it's unescaped.",
       find:"Input dropped straight into the HTML body between tags, with no encoding of <code>&lt;</code> / <code>&gt;</code>.",
       source:"&lt;p&gt;<span class='k'>\" + input + \"</span>&lt;/p&gt; &mdash; no entity-encoding step.",
-      payload:"<script>alert(1)<\/script>",
+      payload:"<scr"+"ipt>alert(1)<"+"/script>",
       payloadNote:"Falls back to <code>&lt;img src=x onerror=alert(1)&gt;</code> if script tags are stripped server-side.",
       fix:"HTML-entity-encode all dynamic text content before insertion; use your templating engine's default escaping rather than raw string concatenation."},
 
@@ -316,7 +322,7 @@
       test:"Submit <code>red\" onmouseover=\"alert(1)</code> and hover the element to confirm the attribute broke.",
       find:"Input placed inside a <code>style=\"…\"</code> attribute or a <code>&lt;style&gt;</code> block.",
       source:"style=\"color: <span class='k'>\" + input + \"</span>;\" &mdash; same unescaped-quote bug as attribute context, reached via a CSS-looking sink.",
-      payload:"red\"><script>alert(1)<\/script>",
+      payload:"red\"><scr"+"ipt>alert(1)<"+"/script>",
       payloadNote:"A raw &lt;script&gt; written as a CSS <em>value</em> never executes &mdash; you must break out of the attribute and close the tag first.",
       fix:"HTML-attribute-encode the value before interpolating it into <code>style=\"…\"</code>, exactly as for any other attribute."},
 
@@ -324,7 +330,7 @@
       test:"Type <code>--&gt;test&lt;!--</code> &mdash; if “test” renders outside the comment, you can close it.",
       find:"Input placed inside an HTML comment: <code>&lt;!-- … --&gt;</code>",
       source:"&lt;!-- <span class='k'>\" + input + \"</span> --&gt; &mdash; the <code>--</code> sequence from input is never stripped or encoded.",
-      payload:"--><script>alert(1)<\/script><!--",
+      payload:"--><scr"+"ipt>alert(1)<"+"/script><!--",
       payloadNote:"Open with <code>--&gt;</code> to close the existing comment, then re-open one with <code>&lt;!--</code> so the rest of the page still parses cleanly.",
       fix:"Never place user input inside HTML comments meant to be hidden; if you must, strip or encode any <code>--</code> sequence in the value first."},
 
@@ -348,7 +354,7 @@
       test:"Type <code>&lt;b&gt;test&lt;/b&gt;</code> into the content field and render &mdash; bold text confirms unescaped HTML injection.",
       find:"A form value assigned into an <code>&lt;iframe srcdoc=\"…\"&gt;</code>, directly or via string concatenation.",
       source:"iframe.srcdoc = \"&lt;p&gt;\" + <span class='k'>content</span> + \"&lt;/p&gt;\";",
-      payload:"<script>alert(1)<\/script>",
+      payload:"<scr"+"ipt>alert(1)<"+"/script>",
       payloadNote:"Check the iframe's <code>sandbox</code> attribute: without <code>allow-scripts</code>, scripts are blocked and you'll need a non-script trigger instead.",
       fix:"Sanitize content before assigning srcdoc, and keep a restrictive <code>sandbox</code> attribute (omit <code>allow-scripts</code>) as defense-in-depth."},
 
@@ -396,7 +402,7 @@
       test:"Visit with <code>?message=test123</code> and confirm it appears in the result box.",
       find:"<code>Range.createContextualFragment(…)</code> built from a query/hash value, then inserted via <code>replaceChildren</code> or <code>appendChild</code>.",
       source:"const frag = range.createContextualFragment(\"&lt;p&gt;\" + <span class='k'>message</span> + \"&lt;/p&gt;\");<br>result.replaceChildren(frag);",
-      payload:"?message=<script>alert(1)<\/script>",
+      payload:"?message=<scr"+"ipt>alert(1)<"+"/script>",
       payloadNote:"Unlike innerHTML, createContextualFragment DOES execute injected &lt;script&gt; tags &mdash; a sharp distinction worth calling out on your exam.",
       fix:"Never build this string by concatenation. Use <code>textContent</code> for plain text, or sanitize with DOMPurify before parsing if HTML is genuinely needed."}
   ];
@@ -523,4 +529,5 @@
 })();
 </script>
 
-</body></html>
+</body>
+</html>
