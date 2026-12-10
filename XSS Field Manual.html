@@ -1,0 +1,526 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>XSS Field Manual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A 20-entry reference of XSS vulnerability types (reflected, stored, DOM-based: attribute, event-handler, template-literal, CSS, comment, postMessage, srcdoc, URL-scheme, innerHTML/outerHTML/document.write/insertAdjacentHTML/createContextualFragment sinks). Looks like a color-coded lab notebook of filterable index cards. Each card covers a test probe, where the bug lives, what to spot in source code, an exploit payload, and the fix. Also called: XSS cheat sheet, injection playbook, pentest XSS reference.">
+<style>
+  /* Layout: hero band + sticky filter rail + responsive card grid of 20 collapsible lab entries */
+  :root{
+    --bg:#f4f5fa; --surface:#ffffff; --surface-2:#eceef6;
+    --ink:#12141c; --ink-soft:#565b6e; --line:#dcdfeb;
+    --reflected:#d8431f; --reflected-soft:#fbe4db;
+    --stored:#0f7d5c; --stored-soft:#d9f0e5;
+    --dom:#2f5fd1; --dom-soft:#dde6fb;
+    --code-bg:#12141c; --code-fg:#eef0f8; --code-accent:#7fd6c2;
+    --warn-bg:#fff3d6; --warn-line:#e4b84a; --warn-ink:#6b4c05;
+    --focus:#2f5fd1;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1016; --surface:#171a24; --surface-2:#1e2230;
+      --ink:#eef0f8; --ink-soft:#a7acc2; --line:#2b2f40;
+      --reflected:#ff8a5c; --reflected-soft:#3a2117;
+      --stored:#45d4a3; --stored-soft:#113326;
+      --dom:#7ea2ff; --dom-soft:#1a2340;
+      --code-bg:#0a0b10; --code-fg:#eef0f8; --code-accent:#7fd6c2;
+      --warn-bg:#352a0d; --warn-line:#8a6a1e; --warn-ink:#f2d98a;
+      --focus:#7ea2ff;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1016; --surface:#171a24; --surface-2:#1e2230;
+    --ink:#eef0f8; --ink-soft:#a7acc2; --line:#2b2f40;
+    --reflected:#ff8a5c; --reflected-soft:#3a2117;
+    --stored:#45d4a3; --stored-soft:#113326;
+    --dom:#7ea2ff; --dom-soft:#1a2340;
+    --code-bg:#0a0b10; --code-fg:#eef0f8; --code-accent:#7fd6c2;
+    --warn-bg:#352a0d; --warn-line:#8a6a1e; --warn-ink:#f2d98a;
+    --focus:#7ea2ff;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,sans-serif;
+    font-size:15px; line-height:1.55;
+  }
+  h1,h2,h3,.display{ font-family:"Space Grotesk",system-ui,sans-serif; letter-spacing:-0.01em; }
+  code,.mono,.payload,.badge-num{ font-family:"JetBrains Mono",ui-monospace,Menlo,monospace; }
+  a{color:inherit}
+  :focus-visible{ outline:2px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+  .wrap{
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--ink); color:var(--bg);
+    margin-top:calc(-1 * env(safe-area-inset-top,0px));
+    padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);
+    padding-bottom:2.25rem;
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .hero{ background:#05060a; } }
+  :root[data-theme="dark"] .hero{ background:#05060a; }
+  .hero-inner{ max-width:1080px; margin:0 auto; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.5rem;
+    font-size:.72rem; text-transform:uppercase; letter-spacing:.14em;
+    color:#b9bdd6; margin-bottom:.9rem;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--stored); box-shadow:0 0 0 3px rgba(69,212,163,.18); }
+  .hero h1{ font-size:clamp(1.9rem,5vw,2.9rem); margin:0 0 .6rem; text-wrap:balance; }
+  .hero p{ max-width:60ch; color:#c7cae0; margin:0 0 1.4rem; font-size:1rem; }
+  .legend{ display:flex; flex-wrap:wrap; gap:.5rem; }
+  .legend button{
+    font:inherit; font-family:"JetBrains Mono",monospace; font-size:.74rem;
+    border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06);
+    color:#e7e9f6; padding:.4rem .7rem; border-radius:999px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:.45rem; transition:transform .12s ease, background .12s ease;
+  }
+  .legend button:hover{ background:rgba(255,255,255,.12); }
+  .legend button[aria-pressed="true"]{ background:#fff; color:var(--ink); border-color:#fff; }
+  .legend .swatch{ width:9px; height:9px; border-radius:50%; }
+
+  /* ---------- controls ---------- */
+  .controls{
+    max-width:1080px; margin:0 auto; padding:1.1rem 0;
+    display:flex; gap:.7rem; flex-wrap:wrap; align-items:center;
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
+    background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  .search{ flex:1; min-width:0; position:relative; }
+  .search input{
+    width:100%; font:inherit; font-size:.92rem; padding:.65rem .8rem .65rem 2.1rem;
+    border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  }
+  .search svg{ position:absolute; left:.7rem; top:50%; transform:translateY(-50%); opacity:.5; }
+  .count{ font-size:.78rem; color:var(--ink-soft); white-space:nowrap; font-family:"JetBrains Mono",monospace; }
+
+  main{ max-width:1080px; margin:0 auto; padding-bottom:3rem; }
+
+  .notice{
+    display:flex; gap:.65rem; align-items:flex-start;
+    background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-ink);
+    border-radius:12px; padding:.85rem 1rem; margin:1.3rem 0; font-size:.86rem;
+  }
+  .notice strong{ display:block; margin-bottom:.15rem; }
+
+  .firstmove{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:1.1rem 1.2rem; margin:1.2rem 0 1.6rem;
+  }
+  .firstmove h2{ font-size:1.02rem; margin:0 0 .5rem; }
+  .firstmove p{ margin:0; color:var(--ink-soft); font-size:.9rem; }
+  .firstmove code{ background:var(--surface-2); padding:.1rem .35rem; border-radius:5px; font-size:.82rem; }
+
+  /* ---------- grid ---------- */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:.9rem;
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    overflow:hidden; min-width:0;
+    border-left:4px solid var(--cat, var(--dom));
+  }
+  .card[data-cat="reflected"]{ --cat:var(--reflected); }
+  .card[data-cat="stored"]{ --cat:var(--stored); }
+  .card[data-cat="dom"]{ --cat:var(--dom); }
+  .card[hidden]{ display:none; }
+
+  summary{
+    list-style:none; cursor:pointer; padding:.95rem 1.05rem; display:flex; gap:.7rem; align-items:flex-start;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  .badge-num{
+    flex:none; width:2.1rem; height:2.1rem; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:var(--cat-soft, var(--dom-soft)); color:var(--cat, var(--dom)); font-weight:700; font-size:.88rem;
+  }
+  .card[data-cat="reflected"] .badge-num{ --cat-soft:var(--reflected-soft); }
+  .card[data-cat="stored"] .badge-num{ --cat-soft:var(--stored-soft); }
+  .card[data-cat="dom"] .badge-num{ --cat-soft:var(--dom-soft); }
+
+  .summary-text{ min-width:0; flex:1; }
+  .summary-text h3{ font-size:1rem; margin:0 0 .25rem; text-wrap:balance; }
+  .tag{
+    display:inline-block; font-size:.68rem; text-transform:uppercase; letter-spacing:.07em;
+    color:var(--cat,var(--dom)); font-weight:700; margin-bottom:.3rem;
+  }
+  .tech{ font-size:.82rem; color:var(--ink-soft); }
+  .chev{ flex:none; margin-top:.3rem; transition:transform .15s ease; color:var(--ink-soft); }
+  details[open] .chev{ transform:rotate(90deg); }
+
+  .card-body{ padding:0 1.05rem 1.1rem; display:flex; flex-direction:column; gap:.85rem; }
+  .field{ min-width:0; }
+  .field h4{
+    margin:0 0 .3rem; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft);
+    display:flex; align-items:center; gap:.4rem;
+  }
+  .field p{ margin:0; font-size:.88rem; }
+  .field p.muted{ color:var(--ink-soft); }
+
+  .code-block{
+    background:var(--code-bg); color:var(--code-fg); border-radius:10px; padding:.7rem .85rem;
+    font-size:.82rem; overflow-x:auto; position:relative; white-space:pre-wrap; word-break:break-word;
+  }
+  .code-block .k{ color:var(--code-accent); }
+  .copy-row{ display:flex; align-items:flex-start; gap:.5rem; }
+  .copy-row .code-block{ flex:1; min-width:0; }
+  .copy-btn{
+    flex:none; font:inherit; font-size:.72rem; border:1px solid var(--line); background:var(--surface);
+    color:var(--ink); padding:.4rem .55rem; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:.3rem;
+  }
+  .copy-btn:hover{ background:var(--surface-2); }
+  .copy-btn.copied{ color:var(--stored); border-color:var(--stored); }
+
+  .fix{
+    background:var(--surface-2); border-radius:10px; padding:.6rem .8rem; font-size:.85rem; display:flex; gap:.5rem;
+  }
+  .fix .icon{ flex:none; }
+
+  .empty{ text-align:center; padding:3rem 1rem; color:var(--ink-soft); }
+
+  footer{ max-width:1080px; margin:0 auto; padding:1.5rem 0 2.5rem; color:var(--ink-soft); font-size:.8rem; border-top:1px solid var(--line); }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="hero">
+  <div class="wrap hero-inner">
+    <div class="eyebrow"><span class="dot"></span>R3.16 &middot; Authorized local lab reference</div>
+    <h1>The XSS Field Manual</h1>
+    <p>All 20 injection points from your lab set, each broken down the same way: what to type to test it, where it hides, what the source code looks like, how to pop it, and how to fix it.</p>
+    <div class="legend" id="legend" role="group" aria-label="Filter by category">
+      <button type="button" data-filter="all" aria-pressed="true">All 20</button>
+      <button type="button" data-filter="reflected" aria-pressed="false"><span class="swatch" style="background:var(--reflected)"></span>Reflected</button>
+      <button type="button" data-filter="stored" aria-pressed="false"><span class="swatch" style="background:var(--stored)"></span>Stored</button>
+      <button type="button" data-filter="dom" aria-pressed="false"><span class="swatch" style="background:var(--dom)"></span>DOM-based</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search by number, sink, or keyword (e.g. innerHTML, 14, attribute)" aria-label="Search lab entries">
+    </div>
+    <div class="count" id="count">20 of 20</div>
+  </div>
+
+  <main>
+    <div class="firstmove">
+      <h2>Universal first move</h2>
+      <p>Before picking a payload: submit a harmless marker like <code>xsstest123</code> into every input the lab accepts, then view-source (<code>Ctrl+U</code>) or open DevTools and find exactly where it lands &mdash; tag body, attribute, script string, URL, or a client-side sink. That tells you which card below applies before you write anything.</p>
+    </div>
+
+    <div class="notice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      <div><strong>Scope reminder</strong>Every payload here targets your own locally-run, intentionally-vulnerable lab. The same techniques against a system you don't own or have written authorization to test are illegal.</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>No entries match that search.</div>
+  </main>
+
+  <footer>
+    XSS Field Manual &middot; 20/20 lab types &middot; build for personal exam revision.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LABS = [
+    {n:1, cat:"reflected", title:"Reflected XSS", tech:"Unencoded echo of request input",
+      test:"Submit <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> into any field that gets echoed back on the same response.",
+      find:"URL params or form fields that print straight back into the page body on submit &mdash; search results, error messages, “you searched for…” banners.",
+      source:"echo $_GET['q']; &mdash; or a template rendering a request value with no escape filter / autoescape disabled.",
+      payload:"<script>alert(1)<\/script>",
+      payloadNote:"If &lt;script&gt; is stripped, fall back to <code>&lt;img src=x onerror=alert(1)&gt;</code>.",
+      fix:"HTML-encode all dynamic output (&amp;, &lt;, &gt;, &quot;, &#39;) before it reaches the page; use your framework's autoescaping and add a CSP as defense-in-depth."},
+
+    {n:2, cat:"stored", title:"Stored XSS", tech:"Payload persisted, rendered on a later load",
+      test:"Save a marker like <code>xsstest123</code> into a comment/bio/message field, then reload the page or visit it from elsewhere.",
+      find:"Any DB-backed field (comments, profile bio, chat messages) that gets displayed back on a <em>different</em> page view, not just the immediate response.",
+      source:"innerHTML = comment.text; &mdash; or a server template rendering a stored value with no output encoding.",
+      payload:"<script>alert(document.domain)<\/script>",
+      payloadNote:"Using <code>document.domain</code> instead of a bare literal proves the script runs in the page's own origin.",
+      fix:"Encode on output, every time the value is rendered &mdash; not just once on input. If rich text is genuinely required, sanitize with an allowlist library (e.g. DOMPurify) server- and client-side."},
+
+    {n:3, cat:"dom", title:"DOM-Based XSS (generic)", tech:"Source → sink with no server round-trip",
+      test:"Append <code>#test123</code> or <code>?test=123</code> to the URL and inspect the DOM (DevTools &rarr; Elements) for where it lands.",
+      find:"Client-side JS reading <code>location.hash</code>, <code>location.search</code>, <code>document.URL</code> or <code>window.name</code> and writing it into the page.",
+      source:"Grep for sinks: <code>innerHTML</code>, <code>outerHTML</code>, <code>document.write</code>, <code>eval</code>, <code>insertAdjacentHTML</code> fed by one of those sources.",
+      payload:"#<img src=x onerror=alert(1)>",
+      payloadNote:"Works entirely client-side &mdash; nothing is sent to or logged by the server.",
+      fix:"Prefer <code>textContent</code> over HTML sinks whenever the value is untrusted; sanitize with DOMPurify when HTML rendering is actually required."},
+
+    {n:4, cat:"reflected", title:"HTML Attribute XSS", tech:"Breaking out of value=\"…\"",
+      test:"Type a single <code>\"</code> character and watch if the layout breaks &mdash; that confirms you've escaped the attribute.",
+      find:"An input whose value is echoed inside an attribute: <code>value=\"…\"</code>, <code>class=\"…\"</code>, <code>src=\"…\"</code>.",
+      source:"value=\"<span class='k'>\" + input + \"</span>\" &mdash; the raw quote character from input is never encoded to &amp;quot;.",
+      payload:"\" onfocus=\"alert(1)\" autofocus=\"",
+      payloadNote:"Or close the tag entirely: <code>\"&gt;&lt;script&gt;alert(1)&lt;/script&gt;</code>.",
+      fix:"HTML-attribute-encode every value before interpolation (encode <code>\"</code> to <code>&amp;quot;</code>) &mdash; regardless of which attribute it lands in."},
+
+    {n:5, cat:"reflected", title:"Event Handler XSS", tech:"Already inside an inline on* handler",
+      test:"Type the quote character the surrounding handler uses (<code>'</code> or <code>\"</code>) and check for a JS error or altered behavior.",
+      find:"Input value dropped inside an existing <code>onclick=\"…\"</code> or similar inline handler, rather than a plain attribute.",
+      source:"onclick=\"doThing('<span class='k'>\" + input + \"</span>')\"",
+      payload:"');alert(1);('",
+      payloadNote:"Test both quote styles &mdash; try <code>'-alert(1)-'</code> too, since one may be filtered and the other not.",
+      fix:"Never build inline event handlers by string concatenation; attach handlers with <code>addEventListener</code> and pass the user value as inert data, not as code."},
+
+    {n:6, cat:"reflected", title:"JavaScript Context XSS", tech:"Breaking out of a quoted JS string",
+      test:"Type <code>\";</code> and check the browser console for a syntax error &mdash; that confirms you broke the string.",
+      find:"Input embedded as a variable inside an inline <code>&lt;script&gt;</code> block: <code>var name = \"…\";</code>",
+      source:"var name = \"<span class='k'>\" + input + \"</span>\";",
+      payload:"\";alert(1);//",
+      payloadNote:"The trailing <code>//</code> comments out whatever was meant to follow on that line.",
+      fix:"Never hand-embed user data in inline scripts. Pass it via a <code>data-*</code> attribute or JSON island and read it with JS, or JSON-encode the string before embedding."},
+
+    {n:7, cat:"reflected", title:"URL Context XSS", tech:"javascript: as an accepted scheme",
+      test:"Submit <code>javascript:alert(1)</code> as the value and check whether clicking the resulting link fires it.",
+      find:"A link or redirect built from input: <code>href=\"…\"</code> / <code>src=\"…\"</code> with no scheme check.",
+      source:"href=\"<span class='k'>\" + input + \"</span>\" &mdash; no allowlist on the URL scheme.",
+      payload:"javascript:alert(1)",
+      payloadNote:"Requires a click to fire &mdash; it's a live link, not an auto-executing payload.",
+      fix:"Allowlist schemes explicitly (<code>http:</code>, <code>https:</code>, <code>mailto:</code>) before accepting a URL as a link target."},
+
+    {n:8, cat:"reflected", title:"HTML Tag Context XSS", tech:"Raw input between existing tags",
+      test:"Type <code>&lt;b&gt;test&lt;/b&gt;</code> &mdash; if it renders bold instead of showing literal tags, it's unescaped.",
+      find:"Input dropped straight into the HTML body between tags, with no encoding of <code>&lt;</code> / <code>&gt;</code>.",
+      source:"&lt;p&gt;<span class='k'>\" + input + \"</span>&lt;/p&gt; &mdash; no entity-encoding step.",
+      payload:"<script>alert(1)<\/script>",
+      payloadNote:"Falls back to <code>&lt;img src=x onerror=alert(1)&gt;</code> if script tags are stripped server-side.",
+      fix:"HTML-entity-encode all dynamic text content before insertion; use your templating engine's default escaping rather than raw string concatenation."},
+
+    {n:9, cat:"reflected", title:"JS Template Literal XSS", tech:"Raw input inside ${…}",
+      test:"Type <code>${7*7}</code> &mdash; if it renders <code>49</code> instead of the literal text, it's being evaluated.",
+      find:"Input inserted directly into a template literal's expression slot: <code>`Hello ${input}`</code>",
+      source:"const msg = `${<span class='k'>input</span>}`; &mdash; input sits inside the live expression, not a plain string.",
+      payload:"alert(1)",
+      payloadNote:"No escape sequence needed &mdash; whatever you type runs as JavaScript directly inside <code>${}</code>.",
+      fix:"Never place raw user input inside a template literal's <code>${}</code> &mdash; that's equivalent to <code>eval()</code>. Treat it as a value to encode, not code to interpolate."},
+
+    {n:10, cat:"reflected", title:"CSS Context XSS", tech:"Breaking out of style=\"…\"",
+      test:"Submit <code>red\" onmouseover=\"alert(1)</code> and hover the element to confirm the attribute broke.",
+      find:"Input placed inside a <code>style=\"…\"</code> attribute or a <code>&lt;style&gt;</code> block.",
+      source:"style=\"color: <span class='k'>\" + input + \"</span>;\" &mdash; same unescaped-quote bug as attribute context, reached via a CSS-looking sink.",
+      payload:"red\"><script>alert(1)<\/script>",
+      payloadNote:"A raw &lt;script&gt; written as a CSS <em>value</em> never executes &mdash; you must break out of the attribute and close the tag first.",
+      fix:"HTML-attribute-encode the value before interpolating it into <code>style=\"…\"</code>, exactly as for any other attribute."},
+
+    {n:11, cat:"reflected", title:"HTML Comment Context XSS", tech:"Closing &lt;!-- … --&gt; early",
+      test:"Type <code>--&gt;test&lt;!--</code> &mdash; if “test” renders outside the comment, you can close it.",
+      find:"Input placed inside an HTML comment: <code>&lt;!-- … --&gt;</code>",
+      source:"&lt;!-- <span class='k'>\" + input + \"</span> --&gt; &mdash; the <code>--</code> sequence from input is never stripped or encoded.",
+      payload:"--><script>alert(1)<\/script><!--",
+      payloadNote:"Open with <code>--&gt;</code> to close the existing comment, then re-open one with <code>&lt;!--</code> so the rest of the page still parses cleanly.",
+      fix:"Never place user input inside HTML comments meant to be hidden; if you must, strip or encode any <code>--</code> sequence in the value first."},
+
+    {n:12, cat:"dom", title:"DOM XSS via document.write()", tech:"location.search → document.write",
+      test:"Visit with <code>?name=test123</code> and confirm it appears un-encoded in the rendered greeting.",
+      find:"<code>URLSearchParams(location.search)</code> feeding straight into <code>document.write(…)</code>, entirely client-side.",
+      source:"document.write('&lt;p&gt;Hello, ' + <span class='k'>name</span> + '!&lt;/p&gt;');",
+      payload:"?name=<img src=x onerror=alert(1)>",
+      payloadNote:"Unlike innerHTML, a plain <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> also executes here &mdash; document.write runs during the initial HTML parse.",
+      fix:"Never use <code>document.write</code> with user-controlled data; build the node with safe DOM methods (<code>textContent</code>) instead."},
+
+    {n:13, cat:"dom", title:"DOM XSS via location.hash", tech:"Hash → decode → innerHTML",
+      test:"Navigate to the page with <code>#test123</code> appended and check if it appears in the result box.",
+      find:"<code>location.hash.substring(1)</code>, decoded, then assigned into <code>innerHTML</code>. The fragment never reaches the server.",
+      source:"const v = decodeURIComponent(location.hash.substring(1));<br>el.innerHTML = \"&lt;p&gt;\" + <span class='k'>v</span> + \"&lt;/p&gt;\";",
+      payload:"#<svg onload=alert(1)>",
+      payloadNote:"A <code>&lt;script&gt;</code> tag is inert when inserted via innerHTML &mdash; use an auto-firing element handler like <code>onload</code>/<code>onerror</code> instead.",
+      fix:"Use <code>textContent</code> instead of <code>innerHTML</code> for untrusted values, or sanitize with DOMPurify if HTML must be rendered."},
+
+    {n:14, cat:"dom", title:"iframe srcdoc XSS", tech:"User content → srcdoc attribute",
+      test:"Type <code>&lt;b&gt;test&lt;/b&gt;</code> into the content field and render &mdash; bold text confirms unescaped HTML injection.",
+      find:"A form value assigned into an <code>&lt;iframe srcdoc=\"…\"&gt;</code>, directly or via string concatenation.",
+      source:"iframe.srcdoc = \"&lt;p&gt;\" + <span class='k'>content</span> + \"&lt;/p&gt;\";",
+      payload:"<script>alert(1)<\/script>",
+      payloadNote:"Check the iframe's <code>sandbox</code> attribute: without <code>allow-scripts</code>, scripts are blocked and you'll need a non-script trigger instead.",
+      fix:"Sanitize content before assigning srcdoc, and keep a restrictive <code>sandbox</code> attribute (omit <code>allow-scripts</code>) as defense-in-depth."},
+
+    {n:15, cat:"dom", title:"postMessage DOM XSS", tech:"No origin check + innerHTML",
+      test:"Open DevTools Console and run <code>window.postMessage(\"&lt;b&gt;test&lt;/b&gt;\",\"*\")</code>.",
+      find:"<code>addEventListener(\"message\", …)</code> handler that uses <code>event.data</code> with no <code>event.origin</code> check.",
+      source:"window.addEventListener(\"message\", e =&gt; {<br>&nbsp;&nbsp;result.innerHTML = <span class='k'>e.data</span>; // no origin check<br>});",
+      payload:"window.postMessage(\"<img src=x onerror=alert(1)>\",\"*\")",
+      payloadNote:"Run this from the console, or from an attacker page embedding the lab in an iframe and posting to <code>contentWindow</code>.",
+      fix:"Validate <code>event.origin</code> against an explicit allowlist before trusting <code>event.data</code>; use <code>textContent</code> instead of <code>innerHTML</code>."},
+
+    {n:16, cat:"dom", title:"Dangerous URL Scheme", tech:"href set with no scheme allowlist",
+      test:"Visit with <code>?next=javascript:alert(1)</code>, then click the rendered redirect link.",
+      find:"A redirect/link element whose <code>href</code> is set via <code>setAttribute</code> from a query param, with the visible text set via <code>textContent</code> (so HTML injection won't work here &mdash; only the scheme is unchecked).",
+      source:"link.setAttribute(\"href\", <span class='k'>next</span>); // no scheme check<br>link.textContent = next;",
+      payload:"?next=javascript:alert(1)",
+      payloadNote:"Doesn't fire on page load &mdash; the victim has to click the link, which makes this a strong phishing primitive.",
+      fix:"Allowlist URL schemes (<code>http:</code>, <code>https:</code>) &mdash; or accept only relative paths &mdash; before setting any href from user input."},
+
+    {n:17, cat:"dom", title:"location.pathname DOM XSS", tech:"Path segment → decode → innerHTML",
+      test:"Append a path segment, e.g. <code>/test123</code>, after the known route prefix and check the rendered output.",
+      find:"<code>location.pathname</code> sliced after a known prefix, decoded, then written via <code>innerHTML</code>.",
+      source:"const u = decodeURIComponent(path.substring(prefix.length+1));<br>el.innerHTML = \"Welcome, \" + <span class='k'>u</span>;",
+      payload:"/<img src=x onerror=alert(1)>",
+      payloadNote:"URL-encode the payload (<code>%3Cimg...%3E</code>) if the server rejects a raw <code>&lt;</code>/<code>&gt;</code> in the path.",
+      fix:"Use <code>textContent</code> instead of <code>innerHTML</code> when rendering any part of the URL path back into the page."},
+
+    {n:18, cat:"dom", title:"insertAdjacentHTML DOM XSS", tech:"Source fed straight into the sink",
+      find:"Grep the client JS for <code>.insertAdjacentHTML(</code> fed by <code>location.hash</code>, <code>location.search</code>, or any other unsanitized source.",
+      test:"Feed a marker into whichever source reaches the sink (hash or query string) and inspect the DOM for it.",
+      source:"el.insertAdjacentHTML(\"beforeend\", <span class='k'>userInput</span>);",
+      payload:"<img src=x onerror=alert(1)>",
+      payloadNote:"Behaves like innerHTML: script tags are inert, element event-handler attributes are not.",
+      fix:"Use <code>insertAdjacentText</code> for untrusted values, or sanitize with DOMPurify before calling insertAdjacentHTML."},
+
+    {n:19, cat:"dom", title:"outerHTML DOM XSS", tech:"Whole-element replacement from input",
+      find:"Grep for <code>.outerHTML =</code> assignments where the right-hand side includes unsanitized user input.",
+      test:"Feed the relevant source (hash, query, stored value) and confirm your markup replaces the element instead of rendering as text.",
+      source:"el.outerHTML = \"&lt;div&gt;\" + <span class='k'>userInput</span> + \"&lt;/div&gt;\";",
+      payload:"<img src=x onerror=alert(1)>",
+      payloadNote:"Same execution rules as innerHTML &mdash; auto-firing handlers work, bare &lt;script&gt; tags do not.",
+      fix:"Avoid outerHTML with user data entirely; rebuild the node with <code>document.createElement</code> and <code>textContent</code>."},
+
+    {n:20, cat:"dom", title:"createContextualFragment() DOM XSS", tech:"Range API parses — and runs — raw HTML",
+      test:"Visit with <code>?message=test123</code> and confirm it appears in the result box.",
+      find:"<code>Range.createContextualFragment(…)</code> built from a query/hash value, then inserted via <code>replaceChildren</code> or <code>appendChild</code>.",
+      source:"const frag = range.createContextualFragment(\"&lt;p&gt;\" + <span class='k'>message</span> + \"&lt;/p&gt;\");<br>result.replaceChildren(frag);",
+      payload:"?message=<script>alert(1)<\/script>",
+      payloadNote:"Unlike innerHTML, createContextualFragment DOES execute injected &lt;script&gt; tags &mdash; a sharp distinction worth calling out on your exam.",
+      fix:"Never build this string by concatenation. Use <code>textContent</code> for plain text, or sanitize with DOMPurify before parsing if HTML is genuinely needed."}
+  ];
+
+  var grid = document.getElementById("grid");
+  var empty = document.getElementById("empty");
+  var countEl = document.getElementById("count");
+  var searchEl = document.getElementById("search");
+  var legend = document.getElementById("legend");
+  var activeCat = "all";
+
+  // The "payload" strings are deliberately raw HTML/script fragments for display and clipboard use.
+  // They must never be inserted into THIS page unescaped -- escapeHtml() renders them as inert text.
+  function escapeHtml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function fieldOptional(label, value){
+    if(!value) return "";
+    return '<div class="field"><h4>'+label+'</h4><p>'+value+'</p></div>';
+  }
+
+  function cardHTML(lab, idx){
+    return (
+      '<details class="card" data-cat="'+lab.cat+'" data-n="'+lab.n+'">'+
+        '<summary>'+
+          '<span class="badge-num">'+lab.n+'</span>'+
+          '<span class="summary-text">'+
+            '<span class="tag">'+(lab.cat==="dom"?"DOM-based":lab.cat)+'</span>'+
+            '<h3>Lab '+lab.n+' &middot; '+lab.title+'</h3>'+
+            '<span class="tech">'+lab.tech+'</span>'+
+          '</span>'+
+          '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>'+
+        '</summary>'+
+        '<div class="card-body">'+
+          fieldOptional("Type this in to test it", lab.test)+
+          fieldOptional("Where to find it", lab.find)+
+          '<div class="field"><h4>Spot in the source code</h4><div class="code-block mono">'+lab.source+'</div></div>'+
+          '<div class="field"><h4>Pop-up payload</h4>'+
+            '<div class="copy-row">'+
+              '<div class="code-block payload">'+escapeHtml(lab.payload)+'</div>'+
+              '<button type="button" class="copy-btn" data-idx="'+idx+'">Copy</button>'+
+            '</div>'+
+            (lab.payloadNote ? '<p class="muted" style="margin-top:.4rem;font-size:.82rem">'+lab.payloadNote+'</p>' : '')+
+          '</div>'+
+          '<div class="fix">'+
+            '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c-4.97-2-8-6-8-11V5l8-3 8 3v6c0 5-3.03 9-8 11Z"/><path d="m9 12 2 2 4-4"/></svg>'+
+            '<span><strong>Fix:</strong> '+lab.fix+'</span>'+
+          '</div>'+
+        '</div>'+
+      '</details>'
+    );
+  }
+
+  function render(){
+    grid.innerHTML = LABS.map(cardHTML).join("");
+    grid.querySelectorAll(".copy-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        var text = LABS[idx] ? LABS[idx].payload : "";
+        function marked(){
+          btn.textContent = "Copied"; btn.classList.add("copied");
+          setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+        }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(marked).catch(function(){ fallbackCopy(btn); });
+        } else {
+          fallbackCopy(btn);
+        }
+      });
+    });
+    applyFilter();
+  }
+
+  function fallbackCopy(btn){
+    var block = btn.previousElementSibling;
+    if(!block) return;
+    var range = document.createRange();
+    range.selectNodeContents(block);
+    var sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+    btn.textContent = "Select & ⌘C";
+    setTimeout(function(){ btn.textContent = "Copy"; }, 1600);
+  }
+
+  function applyFilter(){
+    var q = (searchEl.value || "").trim().toLowerCase();
+    var cards = grid.querySelectorAll(".card");
+    var shown = 0;
+    cards.forEach(function(card){
+      var n = card.getAttribute("data-n");
+      var cat = card.getAttribute("data-cat");
+      var text = card.textContent.toLowerCase();
+      var matchesCat = (activeCat === "all" || cat === activeCat);
+      var matchesQuery = (q === "" || text.indexOf(q) !== -1 || n === q);
+      var visible = matchesCat && matchesQuery;
+      card.hidden = !visible;
+      if(visible) shown++;
+    });
+    countEl.textContent = shown + " of " + LABS.length;
+    empty.hidden = shown !== 0;
+  }
+
+  legend.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-filter]");
+    if(!btn) return;
+    activeCat = btn.getAttribute("data-filter");
+    legend.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    applyFilter();
+  });
+
+  searchEl.addEventListener("input", applyFilter);
+
+  render();
+
+  // Open the first card by default so the page reads as populated at rest.
+  var first = grid.querySelector(".card");
+  if(first) first.setAttribute("open","");
+
+  // Hot-reload hook: no persisted per-viewer state to restore beyond the DOM itself.
+  if(window.claude && window.claude.hot && typeof window.claude.hot.ready === "function"){
+    window.claude.hot.ready(function(){});
+  }
+})();
+</script>
+
+</body></html>
