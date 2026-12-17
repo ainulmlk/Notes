@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0">
+<title>QCM Windows Server</title>
+<meta name="claude:search" content="QCM blanc de révision Windows Server et Active Directory en français, 30 questions sur le cours et le TP. Mode entraînement avec corrigé immédiat ou DS blanc chronométré avec points négatifs. Style terminal sombre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* une console centrée : invite, question, réponses */
+:root{color-scheme:dark;--bg:#0b1218;--panel:#111c25;--line:#24394a;--fg:#d7e6ef;--dim:#86a0b2;--accent:#4cc9f0;--ok:#5ee089;--ko:#ff6b7a;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;--sans:system-ui,"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+main{max-width:720px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 1.5rem/1.3 var(--mono);margin:0 0 4px}h1 span{color:var(--accent)}
+p{margin:8px 0}.dim{color:var(--dim)}.mono{font-family:var(--mono);font-size:.85rem}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.track{height:4px;background:var(--line)}.track i{display:block;height:100%;background:var(--accent)}
+.q{font-size:1.1rem;margin:20px 0;overflow-wrap:anywhere}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 16px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{cursor:default}
+.opt{display:flex;gap:12px;width:100%;text-align:left;margin:8px 0;overflow-wrap:anywhere}.opt b{font-family:var(--mono);color:var(--accent)}
+.opt.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.opt.ko{border-color:var(--ko);box-shadow:inset 0 0 0 1px var(--ko)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.go{border-color:var(--accent);color:var(--accent)}
+.why{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.good{color:var(--ok)}.bad{color:var(--ko)}
+.score{font:600 2.6rem var(--mono);color:var(--accent);margin:16px 0 0}
+</style>
+<main>
+<h1><span>PS&gt;</span> QCM Windows Server</h1>
+<p class="dim">Cours + TP · BUT 2 R&amp;T · +1 bonne réponse, −0,5 mauvaise, 0 si passée</p>
+<div id="app"></div>
+</main>
+<script>
+/* [thème, question, bonne réponse, 3 distracteurs, explication] */
+const Q=[
+["AD DS","MyCovoit (30 salariés) veut que l'authentification reste disponible si un serveur physique tombe. Que proposez-vous ?","Deux contrôleurs de domaine sur des machines physiques distinctes","Un seul contrôleur de domaine très puissant","Un contrôleur de domaine avec des snapshots quotidiens","Des comptes locaux sur chaque poste","La redondance sur deux machines évite un point unique de défaillance. Un snapshot sert à revenir en arrière, pas à assurer la continuité."],
+["Installation","Quelle affirmation sur Server Core est correcte ?","Surface d'attaque et besoin en disque réduits","Il offre la même interface graphique que l'Expérience utilisateur","Tous les rôles et fonctionnalités y sont disponibles","Il ne peut pas être administré à distance","Server Core se pilote en ligne de commande et s'administre à distance. Certains rôles n'y sont pas disponibles."],
+["AD DS","Quelle partition AD contient la définition des classes d'objets et de leurs attributs ?","Schéma","Configuration","Domaine","SYSVOL","Configuration contient la topologie de réplication, Domaine contient les objets. SYSVOL n'est pas une partition d'annuaire."],
+["LDAP","Quel est le DN de l'utilisateur Ali, dans l'OU Compta du domaine dom3.gtr.tp ?","cn=Ali,ou=Compta,dc=dom3,dc=gtr,dc=tp","dc=tp,dc=gtr,dc=dom3,ou=Compta,cn=Ali","cn=Ali,ou=Compta,dc=dom3.gtr.tp","ou=Ali,cn=Compta,dc=dom3,dc=gtr,dc=tp","Le DN va de l'objet vers la racine, avec un dc par partie du nom de domaine."],
+["LDAP","Que contient l'attribut sAMAccountName ?","L'identifiant de connexion","Le nom de famille","L'identifiant de sécurité","Le chemin du répertoire personnel","SID : objectSID. Nom de famille : sn. Répertoire personnel : homeDirectory."],
+["LDAP","Quel port utilise LDAPS ?","636","389","445","3389","389 : LDAP. 636 : LDAPS. 445 : SMB. 3389 : RDP."],
+["LDAP","La connexion LDAPS avec ldp.exe échoue. Le certificat auto-signé est installé sur le DC. Que faire sur le client ?","Importer le certificat public dans les autorités racines de confiance","Importer la clé privée (.pfx) dans le magasin personnel","Cocher SSL sur le port 389","Créer un nouveau certificat sur le client","Le client doit faire confiance au certificat du serveur. La clé privée ne doit pas quitter le serveur."],
+["Droits","Partage : Utilisateurs du domaine en contrôle total. NTFS : user1 a seulement « Liste du contenu ». user1 crée un fichier via Z:. Résultat ?","Refusé, à cause des droits NTFS","Autorisé, car le partage donne le contrôle total","Refusé, à cause des droits de partage","Autorisé, car Z: est son lecteur personnel","Via le réseau, la combinaison la plus restrictive s'applique."],
+["Droits","Partage : Compta en lecture. NTFS : Compta en modification. Que peut faire un membre de Compta connecté localement sur le serveur ?","Lire et modifier","Lire seulement","Aucun accès","Contrôle total","En local, les permissions de partage ne s'appliquent pas : seul NTFS compte."],
+["Droits","Tous les membres d'un service doivent accéder à un dossier partagé. Quelle est la meilleure méthode ?","Donner les droits à un groupe de sécurité","Donner les droits à l'OU du service","Donner les droits à chaque utilisateur","Donner le contrôle total à Tout le monde","On n'attribue pas de permissions à une OU. Le groupe évite aussi les SID orphelins."],
+["Scripts","Quelle commande connecte le partage BUT sur V: sans le reconnecter à la session suivante ?","net use V: \\\\rt3serverad\\BUT /PERSISTENT:NO","net share V: \\\\rt3serverad\\BUT /PERSISTENT:NO","net use \\\\rt3serverad\\BUT V: /PERSISTENT:YES","net use V: //rt3serverad/BUT /SAVE:NO","Syntaxe : net use, lettre, chemin UNC, puis l'option /PERSISTENT:NO."],
+["Scripts","Où place-t-on netuse.bat pour l'utiliser comme script d'ouverture de session dans le profil AD ?","Dans le partage NETLOGON","Dans le partage Profiles","Sur le bureau du client","Dans PolicyDefinitions","On saisit ensuite uniquement le nom du fichier dans l'onglet Profil du compte."],
+["Profils","user3 n'a pas de chemin de profil. Il crée un raccourci sur le client A, puis se connecte sur le client B. Que se passe-t-il ?","Le raccourci est absent, car le profil est local","Le raccourci suit, car le compte est un compte de domaine","Le raccourci suit après gpupdate /force","user3 ne peut pas se connecter sur le client B","Seul un profil itinérant (ou une redirection) fait suivre le bureau."],
+["Profils","Les profils itinérants rendent les ouvertures de session très longues. Quelle est la meilleure solution ?","Rediriger des dossiers vers un partage réseau","Simplifier la politique de mots de passe","Activer le bureau à distance","Supprimer les comptes AD et les recréer","Les dossiers redirigés ne sont plus copiés à chaque ouverture et fermeture de session."],
+["Profils","Vous supprimez le profil itinérant de user1 sur le client uniquement. Que se passe-t-il à la prochaine connexion ?","Le profil est retéléchargé depuis le serveur","Le profil est définitivement perdu","Le compte AD est supprimé","La connexion est bloquée","Pour le nettoyer, supprimez la copie locale et le dossier du profil sur le serveur."],
+["GPO","Où configure-t-on la politique de mots de passe des comptes du domaine dans le TP ?","Default Domain Policy, configuration ordinateur","GPO liée à l'OU des utilisateurs, configuration utilisateur","Default Domain Controllers Policy, configuration utilisateur","GPO liée à l'OU des clients, configuration utilisateur","La politique des comptes du domaine est un paramètre ordinateur appliqué au niveau du domaine."],
+["GPO","Des paramètres utilisateur doivent s'appliquer à quiconque se connecte sur les PC d'une salle. Que faites-vous ?","Activer le traitement par boucle de rappel sur l'OU des PC","Lier simplement la GPO utilisateur à l'OU des PC","Mettre les paramètres dans un script de démarrage","Mettre les PC dans un groupe de distribution","Sans boucle de rappel, les paramètres utilisateur d'une GPO liée aux ordinateurs ne s'appliquent pas."],
+["GPO","Vous voulez déployer un MSI sur tous les PC. Quelle configuration est correcte ?","Configuration ordinateur, paquet désigné par un chemin réseau","Configuration ordinateur, paquet désigné par C:\\ sur le serveur","GPO liée aux ordinateurs, script de logon sans boucle de rappel","Permissions NTFS d'exécution sur l'OU","Les clients doivent atteindre le fichier par un chemin UNC."],
+["GPO","Un script PowerShell doit installer Notepad++ au démarrage des PC. Où le configurer ?","Configuration ordinateur, script de démarrage, onglet PowerShell","Configuration utilisateur, script d'ouverture de session","Configuration ordinateur, Installation de logiciel","Onglet Profil de chaque utilisateur","Le script de démarrage s'exécute avec les droits système. L'installation de logiciel par GPO attend un MSI."],
+["GPO","Une GPO ne s'applique pas sur un poste. Quelle commande permet de voir les GPO appliquées ?","gpresult /r","gpupdate /force","sconfig","dfsutil cache referral flush","gpresult affiche le résultat, gpupdate force l'actualisation."],
+["GPO","user1 ne peut pas ouvrir une session à distance sur le client B, alors que le RDP est activé. Meilleure solution ?","L'ajouter aux Utilisateurs du Bureau à distance","L'ajouter aux Administrateurs du domaine","Lui créer un profil itinérant","Le déplacer dans l'OU des ordinateurs","C'est le droit nécessaire et suffisant (moindre privilège)."],
+["DFS","Quel est le rôle principal d'un espace de noms DFS ?","Offrir un chemin unique vers des partages de plusieurs serveurs","Copier automatiquement les données entre serveurs","Sauvegarder les partages chaque soir","Remplacer les permissions NTFS","La copie entre serveurs est le rôle de la réplication DFSR."],
+["DFS","Le serveur de fichiers est éteint. workgroup reste visible dans \\\\domX.gtr.tp\\shares mais inaccessible. Pourquoi ?","La seule cible du dossier est indisponible","L'espace de noms a été supprimé","Les droits NTFS ont changé","Le client a quitté le domaine","Le lien est publié par l'espace de noms, mais les données n'existent que sur la cible éteinte."],
+["DFS","Les employés doivent accéder aux fichiers même si un serveur de fichiers tombe. Que mettez-vous en place ?","DFS avec deux cibles et réplication DFSR","Deux serveurs d'espace de noms avec une seule cible","Une sauvegarde quotidienne","La moitié des données sur chaque serveur","Il faut redonder les données. Une sauvegarde permet de restaurer, pas de rester disponible."],
+["Sauvegarde","Qu'enregistre une sauvegarde incrémentielle ?","Les changements depuis la dernière sauvegarde","Toutes les données à chaque fois","Uniquement les permissions","Uniquement les nouveaux comptes AD","Elle économise du temps et de l'espace."],
+["Sauvegarde","Qu'apporte la restauration d'un dossier personnel avec Windows Server Backup par rapport à un copier-coller ?","La conservation des permissions NTFS","La création d'un nouveau compte AD","La mise à jour des GPO","La réplication automatique vers un second serveur","Les ACL sont restaurées avec les fichiers."],
+["Droits","Sous NTFS d'un partage, une ligne affiche S-1-5-21-… à la place d'un nom. Cause la plus probable ?","Le compte concerné a été supprimé","Le compte a changé de mot de passe","L'héritage a été désactivé","Le compte a été renommé","Le SID ne peut plus être traduit en nom. Un renommage conserve le SID."],
+["Installation","Dans une installation de Windows, que contient boot.wim ?","L'environnement de préinstallation WinPE","L'image de Windows à installer","Le fichier de réponses","La partition EFI","install.wim contient l'image de Windows et il est plus volumineux."],
+["Installation","Quel nom doit porter le fichier de réponses placé à la racine de l'ISO ?","autounattend.xml","answers.xml","boot.xml","oobe.ini","Windows Setup le détecte automatiquement sous ce nom."],
+["Installation","Après l'installation automatisée, Windows s'arrête sur l'écran de premier démarrage. Quelle phase compléter ?","oobeSystem","windowsPE","generalize","offlineServicing","L'OOBE (Out Of Box Experience) est cette interface de premier démarrage."]
+];
+const app=document.getElementById('app');
+let S,timer;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const num=n=>String(n).replace('.',',');
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(text,cls,fn){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
+function home(){
+  clearInterval(timer);app.replaceChildren();
+  const r=el('div','row');
+  r.append(btn('Entraînement · 30 questions','go',()=>start(false)),btn('DS blanc · 20 questions, 20 min','',()=>start(true)));
+  app.append(el('p','','Choisis un mode. Entraînement : corrigé après chaque réponse. DS blanc : questions tirées au hasard, pas de retour en arrière, corrigé à la fin.'),r);
+}
+function start(exam){
+  clearInterval(timer);
+  S={exam,list:mix(Q).slice(0,exam?20:Q.length),i:0,ans:[],end:Date.now()+20*60e3};
+  show();
+  if(exam)timer=setInterval(()=>{const c=document.getElementById('clock');if(Date.now()>=S.end)finish();else if(c)c.textContent=clock()},500);
+}
+const clock=()=>{const s=Math.max(0,Math.ceil((S.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const points=()=>S.list.reduce((t,q,i)=>t+(S.ans[i]==null?0:S.ans[i]===q[2]?1:-.5),0);
+function next(){S.i++;S.i<S.list.length?show():finish()}
+function show(){
+  const q=S.list[S.i];app.replaceChildren();
+  const bar=el('div','bar mono dim');
+  bar.append(el('span','',`Question ${S.i+1}/${S.list.length} · ${q[0]}`));
+  const right=el('span','',S.exam?clock():`Score ${num(points())}`);if(S.exam)right.id='clock';bar.append(right);
+  const track=el('div','track'),fill=el('i');fill.style.width=S.i/S.list.length*100+'%';track.append(fill);
+  app.append(bar,track,el('p','q',q[1]));
+  const box=el('div'),acts=el('div','row');
+  mix(q.slice(2,6)).forEach((o,k)=>{
+    const b=btn('','opt',()=>{
+      S.ans[S.i]=o;
+      if(S.exam)return next();
+      box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v===q[2])x.classList.add('ok')});
+      if(o!==q[2])b.classList.add('ko');
+      right.textContent=`Score ${num(points())}`;
+      const w=el('div','why');w.append(el('b',o===q[2]?'good':'bad',o===q[2]?'Correct, +1':'Faux, −0,5'),el('p','',q[6]));
+      acts.replaceChildren(btn(S.i+1<S.list.length?'Question suivante':'Voir le résultat','go',next));
+      box.append(w);
+    });
+    b.dataset.v=o;b.append(el('b','','ABCD'[k]),el('span','',o));box.append(b);
+  });
+  acts.append(btn('Passer (0 point)','',next),btn('Quitter','',home));
+  app.append(box,acts);
+}
+function finish(){
+  clearInterval(timer);app.replaceChildren();
+  const n=S.list.length,p=points();
+  app.append(el('p','score',`${num(p)} / ${n}`),el('p','dim',`soit ${num(Math.max(0,Math.round(p/n*200)/10))} / 20`));
+  const wrong=S.list.map((q,i)=>[q,S.ans[i]]).filter(([q,a])=>a!==q[2]);
+  const r=el('div','row');r.append(btn('Recommencer','go',()=>start(S.exam)));
+  if(wrong.length)r.append(btn(`Revoir mes ${wrong.length} erreurs et oublis`,'',()=>{S={exam:false,list:mix(wrong.map(w=>w[0])),i:0,ans:[]};show()}));
+  r.append(btn('Menu','',home));app.append(r);
+  wrong.forEach(([q,a])=>{const w=el('div','why');w.append(el('p','',q[1]),el('p','bad',a==null?'Sans réponse':'Ta réponse : '+a),el('p','good','Bonne réponse : '+q[2]),el('p','dim',q[6]));app.append(w)});
+}
+home();
+</script>
+</body>
+</html>
