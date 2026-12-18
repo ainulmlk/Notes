@@ -41,7 +41,13 @@ th,td{border:2px solid var(--ink);padding:4px 10px;text-align:left;vertical-alig
 code{font:.82em ui-monospace,Consolas,Menlo,monospace;background:var(--butter);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .flow span{border:2px solid var(--ink);border-radius:12px;padding:4px 12px;background:var(--sky)}.flow span:nth-of-type(even){background:var(--pink)}.flow i{font-style:normal;color:var(--rose)}
+details.q{background:#fff0f4;border-color:var(--rose)}details.q summary::marker{color:var(--rose)}details.q summary{font-weight:700}
 details{border:2px solid var(--ink);border-radius:12px;padding:6px 12px;margin:8px 0;background:#fff}summary{cursor:pointer}
+@media (min-width:900px){
+.wrap{max-width:none;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.mod{columns:420px;column-gap:24px}.mod>nav{column-span:all}
+section{display:inline-block;width:100%;box-sizing:border-box;break-inside:avoid}
+}
 </style>
 <div class="wrap">
 <header>
@@ -51,7 +57,7 @@ details{border:2px solid var(--ink);border-radius:12px;padding:6px 12px;margin:8
 </header>
 <nav class="tabs" aria-label="Modules"><a href="#ws">Windows Server</a><a href="#r304">R304 DNS &amp; LDAP</a></nav>
 <div id="ws" class="mod">
-<nav><a href="#vue">Vue d'ensemble</a><a href="#ad">AD &amp; LDAP</a><a href="#users">Comptes &amp; droits</a><a href="#profils">Profils</a><a href="#gpo">GPO</a><a href="#dfs">Core &amp; DFS</a><a href="#backup">Sauvegarde</a><a href="#zero">Zero Touch</a><a href="#exam">Pièges DS</a></nav>
+<nav><a href="#vue">Vue d'ensemble</a><a href="#ad">AD &amp; LDAP</a><a href="#users">Comptes &amp; droits</a><a href="#profils">Profils</a><a href="#gpo">GPO</a><a href="#dfs">Core &amp; DFS</a><a href="#backup">Sauvegarde</a><a href="#zero">Zero Touch</a><a href="#tp1">TP 1</a><a href="#tp2">TP 2</a><a href="#tp3">TP 3</a><a href="#tp4">TP 4</a><a href="#tp5">TP 5</a><a href="#tp6">TP 6</a><a href="#tp7">TP 7</a><a href="#exam">Pièges DS</a></nav>
 
 <section id="vue"><h2 style="--c:var(--butter)">La vue d'ensemble</h2>
 <p>Des <mark>serveurs</mark> rendent des services aux <mark>clients</mark> (les PC). Un service = un <b>rôle</b> (AD DS, fichiers, DNS, DHCP, web, impression). Une <b>fonctionnalité</b> ajoute un petit plus à un rôle (ex : DFS).</p>
@@ -157,6 +163,170 @@ details{border:2px solid var(--ink);border-radius:12px;padding:6px 12px;margin:8
 <ul><li><code>boot.wim</code> : <b>WinPE</b>, le programme d'installation.</li><li><code>install.wim</code> (plus gros) : l'image de Windows.</li><li>En entreprise : <b>WDS</b>, MDT, SCCM, boot PXE.</li><li>Outils : ADK → <b>Windows SIM</b> (créer et valider le fichier), <code>oscdimg</code> (refaire l'ISO).</li></ul>
 <div class="scroll"><table><tr><th>Partition</th><th>Taille (Mo)</th><th>Rôle</th></tr><tr><td>1</td><td>450</td><td>WinRE (environnement de récupération)</td></tr><tr><td>2</td><td>100</td><td>EFI, FAT32 (démarrage UEFI)</td></tr><tr><td>3</td><td>16</td><td>MSR (réservée Microsoft)</td></tr><tr><td>4</td><td>Extend = true</td><td>Windows, NTFS (prend tout le reste)</td></tr></table></div>
 <p><b>OOBE</b> (Out Of Box Experience) = écran de premier démarrage, automatisable avec la phase <code>oobeSystem</code>. Sans EFI coché dans la VM, ça bloque à la configuration du disque (phase windowsPE).</p>
+</section>
+
+<section id="tp1"><h2 style="--c:var(--mint)">TP 1 · Préparer et monter le domaine</h2>
+<p class="aside">sections 2 et 3 du sujet · après chaque section : faire valider puis <b>snapshot</b> (NomVm_NoSection_avant_apres)</p>
+<ol>
+<li><b>Les VM</b> se créent sur l'hôte Debian 11 avec <code>createvm</code>, dans VirtualBox. Régénérer l'adresse MAC de chacune.</li>
+<li><b>Serveur Windows 2019</b> : dans PowerShell, <code>sconfig</code> → nom <code>rtXserverad</code>, IP fixe <code>10.4.110.80+X</code>, passerelle .254, DNS de départ 192.168.137.1. <i>Le nom se change <u>avant</u> l'AD, sinon tout est à refaire.</i></li>
+<li><b>Client A (Windows 10)</b> : nom <code>rtXclientA</code>, IP <code>10.4.110.180+X</code>.</li>
+<li><b>Installer l'AD</b> : Gestionnaire de serveur → Ajouter des rôles → <b>AD DS</b> → nouvelle forêt <code>domX.gtr.tp</code>. <i>Le serveur redémarre et devient contrôleur de domaine (et serveur DNS).</i></li>
+<li><b>Client</b> : mettre en DNS l'IP du serveur (plus 192.168.137.1), suffixe DNS principal = le domaine, puis le joindre au domaine avec un compte administrateur et redémarrer. <i>Une entrée DNS du client apparaît dans la console DNS.</i></li>
+<li><b>Console MMC</b> « RT-Admin » avec : Utilisateurs et ordinateurs AD, Sites et services AD, Dossiers partagés, DNS, Gestion des stratégies de groupe.</li>
+</ol>
+<div class="scroll"><table><tr><th>Machine</th><th>IP</th><th>Ex. PC 3</th></tr><tr><td>Serveur AD</td><td>80 + X</td><td>.83</td></tr><tr><td>Serveur de fichiers</td><td>100 + X <span class="aside">(110 + X en section 6.1)</span></td><td>.103</td></tr><tr><td>Client A</td><td>180 + X</td><td>.183</td></tr><tr><td>Client B</td><td>200 + X</td><td>.203</td></tr></table></div>
+<p class="aside">(le sujet se contredit sur le serveur de fichiers : 100+X au début, 110+X plus loin)</p>
+</section>
+
+<section id="tp2"><h2 style="--c:var(--pink)">TP 2 · Comptes, partages et profils</h2>
+<p class="aside">sections 4 à 4.3</p>
+<ol>
+<li><b>3 OU</b> : Users BUT, Computer BUT, Serveurs BUT (on y range les objets).</li>
+<li><b>Dossier Homes</b> : <code>C:\Homes</code> partagé sous « Homes » via <i>Propriétés → Partage avancé</i> (jamais « partager avec des personnes spécifiques », qui règle les deux couches tout seul).<br>Partage : Domain Admins, System, Domain Users en contrôle total. NTFS : héritage désactivé (convertir), Creator Owner, System, Administrators en contrôle total.</li>
+<li><b>Comptes user1 et user2</b> (mot de passe qui n'expire pas).</li>
+<li><b>Partage de user1</b> : <code>C:\Homes\user1</code> (outil Dossiers partagés), partage identique ; NTFS : user1 en <b>« Liste du contenu »</b> seulement. Dans l'onglet <b>Profil</b> du compte : lecteur <code>Z:</code> → <code>\\rtXserverad\%username%</code>.</li>
+<li><b>Profils itinérants</b> : <code>C:\Profiles</code> partagé « Profiles ». Partage : Utilisateurs du domaine en Modifier/Lecture. NTFS : Users avec seulement parcours, liste, création de fichiers et de dossiers. Chemin de profil de user1 et user2 : <code>\\rtXserverad\Profiles\%username%</code>.</li>
+<li><b>Test</b> : connexion user1 et user2, les dossiers apparaissent dans <code>C:\Profiles</code> ; créer un raccourci, fermer et rouvrir la session pour retrouver son environnement.</li>
+<li><b>Client B</b> : <code>rtXclientb</code>, IP 200+X, DNS = 80+X, ajouté au domaine.</li>
+</ol>
+<h3>Les questions</h3>
+<details class="q"><summary>À quel groupe appartient user1 ?</summary>Utilisateurs du domaine (Domain Users), par défaut.</details>
+<details class="q"><summary>user1 crée un fichier dans Z: : que se passe-t-il ? Et avec le contrôle total ?</summary>Refusé : le partage autorise tout, mais NTFS ne donne que « Liste du contenu » et le plus restrictif gagne. Avec le contrôle total NTFS, ça marche.</details>
+<details class="q"><summary>Z: de user2 sur <code>\\rtXserverad\homes\%username%</code> : que constate-t-on ?</summary>À observer en séance : ce chemin passe par le partage <i>Homes</i> au lieu d'un partage propre à user2, et les droits de <code>C:\Homes\user2</code> ne sont pas posés comme ceux de user1. On corrige en créant le partage et les droits de user2 comme pour user1.</details>
+<details class="q"><summary>Que contient C:\Users du client A ?</summary>Un dossier par profil ouvert sur ce PC (user1, user2, Administrateur, Public…) : ce sont les copies locales des profils.</details>
+<details class="q"><summary>Accéder à <code>\\rtXserverad\homes</code> et <code>\\rtXserverad\user2</code> depuis user1 : qu'attend-on des permissions ?</summary>Que chacun n'accède qu'à <b>son</b> dossier. À vérifier : si user1 peut parcourir <i>homes</i> ou ouvrir celui de user2, le résultat n'est pas atteint.</details>
+<details class="q"><summary>L'admin supprime les profils de user1 et user2 sur le client, puis ils se reconnectent : que constate-t-on ? Comment nettoyer un profil ?</summary>Le profil est retéléchargé depuis le serveur, il n'est pas perdu. Pour nettoyer : supprimer la copie locale <u>et</u> le dossier du profil sur le serveur (et vérifier le chemin dans l'AD).</details>
+<details class="q"><summary>user2 se connecte sur le client B : récupère-t-il ses paramètres ?</summary>Oui, grâce au profil itinérant stocké sur le serveur.</details>
+<details class="q"><summary>user3 (sans chemin de profil) crée un raccourci sur A puis se connecte sur B : le récupère-t-il ?</summary>Non : son profil est local au client A. Le compte de domaine permet de se connecter partout, pas de suivre son bureau.</details>
+<details class="q"><summary>L'admin du DC ouvre les dossiers user1 et user2 de C:\Homes et C:\Profiles : que constate-t-on ?</summary>Il y accède : le groupe Administrators a le contrôle total en NTFS (il peut devoir confirmer l'accès).</details>
+</section>
+
+<section id="tp3"><h2 style="--c:var(--sky)">TP 3 · LDAP, LDAPS, groupes, PowerShell</h2>
+<p class="aside">sections 4.4 à 4.7</p>
+<h3>Voir l'annuaire : ADSI Edit (4.4)</h3>
+<details class="q"><summary>Quel est le DN de user1 ?</summary><code>CN=user1,CN=Users,DC=domX,DC=gtr,DC=tp</code> (avec <code>OU=…</code> à la place de <code>CN=Users</code> si on l'a rangé dans une OU).</details>
+<details class="q"><summary>Que contient sAMAccountName ?</summary>Le nom de connexion (login).</details>
+<details class="q"><summary>Quel champ contient le chemin du Homes ?</summary><code>homeDirectory</code> (la lettre est dans <code>homeDrive</code>).</details>
+<details class="q"><summary>Qu'est-ce que l'objectSID ?</summary>L'identifiant de sécurité unique de l'objet. C'est lui que les permissions mémorisent (d'où le SID brut quand le compte est supprimé).</details>
+<h3>Passer de LDAP à LDAPS (4.5)</h3>
+<ol>
+<li>Sur le client, installer RSAT : <code>Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0</code>, puis lancer <code>ldp.exe</code>.</li>
+<li>Connexion sur le <b>389</b> : ça fonctionne (en clair). Sur le <b>636</b> avec SSL : <u>échec</u>, il n'y a pas encore de certificat.</li>
+<li>Sur le serveur : <code>powershell.exe set-executionpolicy 0 -force</code>, puis un script <code>New-SelfSignedCertificate</code> (CN = FQDN du serveur) et <code>Export-PfxCertificate</code>.</li>
+<li>MMC → Certificats (ordinateur local) : exporter le certificat <b>sans clé privée</b> (DER). Puis Certificats du service <i>Active Directory Domain Services</i> : importer le <code>.pfx</code> avec clé dans <b>NTDS\Personal</b>.</li>
+<li>Sur le client : importer le certificat public dans <b>Autorités de certification racines de confiance</b>.</li>
+<li>Relancer ldp sur 636 + SSL : <b>ça marche</b>.</li>
+</ol>
+<details class="q"><summary>À quoi correspondent les ports 389 et 636 ?</summary>389 = LDAP, 636 = LDAPS (LDAP sur SSL/TLS).</details>
+<h3>Groupes (4.6)</h3>
+<p>Créer les groupes de sécurité <b>globaux</b> BUT et BUT1. user1 et user2 dans BUT, user1 seul dans BUT1. Créer <code>C:\BUT</code> et <code>C:\BUT1</code> : seuls Admins du domaine + le groupe ont accès. <i>Résultat avec user2 : accès à BUT, refusé sur BUT1.</i></p>
+<h3>PowerShell (4.7)</h3>
+<p><code>New-ADUser -Name "Jose Taco" … -SamAccountName "jtaco" … -Path "OU=…,DC=domX,DC=gtr,DC=tp"</code> · <code>Get-ADUser "jtaco"</code> · <code>Add-ADGroupMember -Identity ASSR -Members jtaco</code> · <code>Get-ADGroupMember ASSR</code> · <code>Get-ADComputer -Filter {name -like "rtX*"}</code></p>
+<details class="q"><summary>La sortie de Get-ADUser rappelle quoi ?</summary>La vue ADSI Edit : mêmes attributs LDAP (DistinguishedName, SID, SamAccountName…).</details>
+<details class="q"><summary>Quel est le DN de vos machines ?</summary>Du type <code>CN=RTXCLIENTA,CN=Computers,DC=domX,DC=gtr,DC=tp</code> (ou l'OU où on les a rangées).</details>
+<p>Avec <code>-Properties * | ft Name, LastLogonDate</code> on voit la date de dernière connexion de chaque machine au contrôleur de domaine.</p>
+</section>
+
+<section id="tp4"><h2 style="--c:var(--butter)">TP 4 · Les GPO (1/2)</h2>
+<p class="aside">section 5 à 5.6</p>
+<ul>
+<li>Une GPO existe dans « Objets de stratégie de groupe », puis on la <b>lie</b> à un endroit de l'arbre (une OU) et on la filtre par groupe (onglet Étendue).</li>
+<li>2 GPO par défaut ; donner un nom normé aux nouvelles. Le GUID de la GPO nomme son dossier dans <code>sysvol\…\Policies</code>.</li>
+<li>Après modification : <code>gpupdate /force</code> sur le client (et redémarrer si besoin).</li>
+</ul>
+<ol>
+<li><b>5.1 Mots de passe</b> : Default Domain Policy → Configuration ordinateur → Stratégies → Windows → Paramètres de sécurité → Stratégies de comptes → Mot de passe. <i>On assouplit les règles.</i></li>
+<li><b>5.2 Sécurité</b> : cacher le dernier utilisateur connecté (Options de sécurité), donner l'accès aux administrateurs sur les dossiers de profils (nouveaux profils seulement).</li>
+<li><b>5.3 Modèles d'administration</b> : nouvelle GPO <u>utilisateur</u> (bien liée aux utilisateurs) : désactiver le changement de mot de passe et le verrouillage dans Ctrl+Alt+Suppr.</li>
+<li><b>5.4 Script</b> : <code>netuse.bat</code> dans <code>NETLOGON</code> (tester à la main d'abord), puis son nom seul dans l'onglet Profil du compte : monte <code>V:</code> et crée le dossier de l'utilisateur.</li>
+<li><b>5.5 Profils</b> : activer « Toujours attendre le réseau » ; GPO de <b>redirection de dossiers</b> du Bureau vers <code>\\rtXserverad\%username%\Desktop</code> (décocher « droits exclusifs »). On crée un fichier sur le bureau pour vérifier.</li>
+<li><b>5.6 MSI</b> : mettre le .msi de PuTTY dans un partage, GPO sur les <b>ordinateurs</b> → Installation de logiciel → Nouveau paquet via le <u>chemin réseau</u>. <code>gpupdate /force</code> puis redémarrage : <i>l'installation se fait au démarrage.</i></li>
+</ol>
+<details class="q"><summary>Quel est l'intérêt de la redirection de dossiers ?</summary>Les fichiers du bureau sont stockés directement sur le serveur : pas de copie lourde à chaque ouverture et fermeture de session, accès depuis n'importe quel PC, sauvegarde centralisée.</details>
+</section>
+
+<section id="tp5"><h2>TP 5 · Les GPO (2/2), RDP et contrôle</h2>
+<p class="aside">sections 5.7 à 5.9</p>
+<h3>5.7 Logiciel sans MSI : script PowerShell</h3>
+<ol>
+<li>Mettre l'exe de Notepad++ dans <code>SYSVOL\domX.gtr.tp\packages</code>.</li>
+<li>Écrire un script : si <code>Test-Path "C:\Program Files\Notepad++"</code> est faux, lancer l'installation <b>silencieuse</b>.</li>
+<li>Tester depuis le partage SYSVOL en admin. Désinstaller (et vider le dossier).</li>
+<li>GPO « Notepad++ » liée à l'OU Computer BUT → Configuration ordinateur → Scripts → <b>Démarrage</b> (onglet PowerShell). Redémarrer et vérifier.</li>
+</ol>
+<p><b>Erreur 1130</b> dans l'observateur d'événements : le réseau démarre trop lentement. Activer « Toujours attendre le réseau au démarrage et à l'ouverture de session ».</p>
+<h3>5.8 Accès distant (RDP)</h3>
+<ol>
+<li>GPO « Enable RDP » : pare-feu → autoriser les connexions entrantes du Bureau à distance (profil domaine).</li>
+<li>Activer « Autoriser les utilisateurs à se connecter à distance ».</li>
+<li>Du client A vers le client B avec un client RDP (mstsc).</li>
+</ol>
+<details class="q"><summary>Ça marche avec l'administrateur du domaine ?</summary>Oui.</details>
+<details class="q"><summary>Et avec user1 ?</summary>Non : user1 n'est pas membre du groupe <i>Utilisateurs du Bureau à distance</i>.</details>
+<details class="q"><summary>Et après avoir ajouté user1 par « Groupes restreints » ?</summary>Oui : on ajoute user1 au groupe existant « Utilisateurs du Bureau à distance » (sans en créer un nouveau).</details>
+<h3>5.9 Contrôler l'état de santé</h3>
+<p><code>gpresult /r</code> en user1, puis en administrateur, puis <code>gpresult /h c:\gpo.html</code>.</p>
+<details class="q"><summary>Que relève-t-on dans gpresult (emplacement, profil, groupes) ?</summary>L'emplacement de l'objet dans l'annuaire (son DN), le chemin du profil itinérant et du cache local, et les groupes d'appartenance.</details>
+<details class="q"><summary>Que voit-on concernant les GPO ?</summary>La liste des GPO appliquées (et celles filtrées ou refusées).</details>
+<details class="q"><summary>Quelle est la grosse différence entre user1 et l'admin ? Chemin de l'objet machine ?</summary>En administrateur, on voit en plus la partie <b>ordinateur</b> (paramètres de la machine). Le chemin de la machine est son DN, du type <code>CN=RTXCLIENTA,OU=…,DC=domX,DC=gtr,DC=tp</code>.</details>
+<details class="q"><summary>Que voit-on dans gpo.html ?</summary>Un rapport HTML détaillé de chaque GPO et paramètre appliqué, pratique à présenter à sa hiérarchie.</details>
+</section>
+
+<section id="tp6"><h2 style="--c:var(--sky)">TP 6 · Server Core et DFS</h2>
+<p class="aside">sections 6.1 à 6.3</p>
+<h3>6.1 Un serveur en mode Core</h3>
+<ol>
+<li>Snapshot du serveur AD, nouvelle VM Core <code>rtXserverfile</code>, IP <code>10.4.110.110+X</code>, DNS = 80+X, ajouté au domaine (avec <code>sconfig</code>).</li>
+<li><code>get-WmiObject Win32_LogicalDisk</code> pour voir l'espace utilisé.</li>
+<li><code>Enable-PSRemoting -Force</code> sur le Core, puis depuis le serveur AD : <code>Enter-PsSession -ComputerName rtXserverfile</code>.</li>
+</ol>
+<details class="q"><summary>Que constate-t-on sur l'espace disque par rapport au serveur AD ?</summary>Beaucoup moins d'espace utilisé : pas d'interface graphique.</details>
+<details class="q"><summary>Comment voit-on qu'on est sur le serveur distant ?</summary>Le prompt PowerShell commence par <code>[rtXserverfile]</code>.</details>
+<details class="q"><summary>Intérêt d'une flotte de serveurs Core ?</summary>Moins de ressources, de mises à jour et de surface d'attaque, et une administration scriptée à distance.</details>
+<h3>6.2 L'espace de noms</h3>
+<ol>
+<li>Sur le serveur de fichiers (via PSSession) : <code>Install-Module NTFSSecurity</code>, <code>New-Item -type directory Workgroup</code>, <code>Add-NTFSAccess … -accessright fullcontrol</code>, <code>New-SMBShare -Name Workgroup …</code>, <code>Install-WindowsFeature fs-dfs-namespace</code> et <code>fs-dfs-replication</code>.</li>
+<li>Sur le serveur AD : installer seulement l'outil <b>DFS Management</b> (<u>pas</u> le rôle DFS Namespace).</li>
+<li>Créer l'espace de noms <code>shares</code> (serveur d'espace de noms : RTXSERVERAD), puis le dossier <code>workgroup</code> lié à <code>\\rtXserverfile\workgroup</code>.</li>
+<li>Depuis le client : <code>\\domX.gtr.tp\shares</code>, créer un fichier. Puis éteindre le serveur de fichiers (<code>shutdown /s</code>).</li>
+</ol>
+<details class="q"><summary>Voit-on workgroup ? Pourquoi ? Peut-on y entrer ?</summary>On le voit : l'espace de noms est sur le serveur AD, qui est toujours allumé. On ne peut pas y entrer : les données sont sur la cible éteinte.</details>
+<details class="q"><summary>Que contient C:\DFSroots\shares sur le serveur AD ? Que se passe-t-il exactement ?</summary>Seulement des dossiers vides qui servent de liens, sans données. Le client interroge l'espace de noms, reçoit la cible <code>\\rtXserverfile\workgroup</code> et échoue car elle est hors ligne. Le dossier n'est pas redondé.</details>
+<h3>6.3 La réplication DFSR</h3>
+<ol>
+<li>Rallumer le serveur de fichiers. Créer <code>C:\workgroup</code> sur le serveur AD avec les mêmes droits.</li>
+<li>Console DFS → workgroup → <b>Répliquer</b> : le serveur de fichiers est le serveur <b>primaire</b> (ses données écrasent celles de l'autre).</li>
+<li>Créer un dossier <code>DFSRTEST</code> avec un fichier, éteindre le serveur de fichiers.</li>
+</ol>
+<details class="q"><summary>Peut-on cette fois accéder à \\domX.gtr.tp\shares\workgroup ?</summary>Oui : la seconde cible (le serveur AD) contient une copie. Si ça bloque : <code>dfsutil cache referral flush</code>, ou redémarrer le client.</details>
+</section>
+
+<section id="tp7"><h2 style="--c:var(--pink)">TP 7 · Sauvegarde et Zero Touch</h2>
+<p class="aside">sections 7 et 8 (le 7.2 valide +1 point, le 8 valide +0,5 point à l'examen)</p>
+<h3>7 Sauvegarde et restauration</h3>
+<ol>
+<li>Sur le serveur de fichiers : partage <code>C:\Backup</code> (Domain Users en contrôle total, partage et NTFS).</li>
+<li>Sur le serveur AD : installer <b>Windows Server Backup</b>, planifier la sauvegarde de Homes et Profiles <b>chaque soir à 21h</b> vers <code>Backup</code>, puis la lancer à la main.</li>
+<li>Restauration : supprimer <code>C:\homes\user1</code>, puis l'assistant de restauration vers <code>C:\homes\</code>.</li>
+</ol>
+<details class="q"><summary>Peut-on récupérer les fichiers du partage Backup par copier-coller ?</summary>Non : ils sont dans un format de sauvegarde, il faut passer par l'outil de restauration.</details>
+<details class="q"><summary>Comment la sauvegarde incrémentielle optimise-t-elle le processus ?</summary>Elle ne copie que ce qui a changé depuis la dernière sauvegarde : moins de temps, de bande passante et d'espace.</details>
+<details class="q"><summary>Quelles propriétés de Homes\user1 ont été conservées par la restauration ?</summary>Les permissions NTFS (ACL, propriétaire), ce qu'un copier-coller n'aurait pas gardé.</details>
+<h3>8 Installation Zero Touch de Windows 10</h3>
+<ol>
+<li>Monter l'ISO de Windows 10 sur le client A : repérer <code>boot.wim</code> et <code>install.wim</code>.</li>
+<li>Installer l'ADK avec seulement <i>Deployment Tools</i>. Copier l'ISO dans <code>C:\winpe_x64\ISO</code>.</li>
+<li>Avec <b>Windows SIM</b> : catalogue depuis install.wim, composants <i>International-Core-WinPE</i> et <i>Setup</i> : disque 0 avec <code>WillWipeDisk</code>, 4 partitions (WinRE 450 Mo, EFI 100, MSR 16, Windows en <i>extend</i>), <code>ModifyPartition</code>, résolution 1920x1080, <code>InstallFrom</code> install.wim, <code>InstallTo</code> disque 0 partition 4, <code>AcceptEula</code>. Valider avec « Validate answers file ».</li>
+<li>Enregistrer sous <code>autounattend.xml</code>, ajouter <code>efisys.bin</code>, reconstruire l'ISO avec <code>oscdimg</code>, la récupérer sur l'hôte Linux (dossier partagé VirtualBox).</li>
+<li>Nouvelle VM en <b>EFI</b> avec l'ISO en boot : Windows s'installe sans interaction.</li>
+</ol>
+<details class="q"><summary>Quel fichier .wim est le plus gros ?</summary><code>install.wim</code> (l'image de Windows) ; <code>boot.wim</code> contient WinPE.</details>
+<details class="q"><summary>À quoi correspond l'OOBE ?</summary>Out Of Box Experience : l'interface de premier démarrage (langue, compte, confidentialité).</details>
+<details class="q"><summary>À quoi sert « extend » ? Que signifie WinRE ? Pourquoi une partition EFI ?</summary><b>Extend</b> : la partition prend tout l'espace restant. <b>WinRE</b> : Windows Recovery Environment. <b>EFI</b> : contient le chargeur de démarrage pour un démarrage UEFI.</details>
+<details class="q"><summary>Sur quelle partie du processus intervient-on, et quel .wim ?</summary>Sur la phase d'installation (<b>windowsPE</b>), qui tourne depuis <code>boot.wim</code> : le fichier de réponses remplace nos clics.</details>
+<details class="q"><summary>Sans la case EFI dans VirtualBox, où l'installeur bloquerait-il ?</summary>Dans la partie du fichier de réponses qui configure le disque (<code>DiskConfiguration</code>, phase windowsPE) : le schéma de partitions EFI/GPT ne correspond pas à un démarrage BIOS.</details>
+<details class="q"><summary>Au redémarrage, quelle interface bien connue ? Peut-on l'automatiser ?</summary>L'OOBE. Oui, avec la phase <code>oobeSystem</code> du fichier de réponses (langue, compte, etc.).</details>
 </section>
 
 <section id="exam"><h2>Pièges &amp; DS</h2>

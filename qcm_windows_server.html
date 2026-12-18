@@ -6,7 +6,7 @@
 </head>
 <body style="margin:0">
 <title>QCM Windows Server</title>
-<meta name="claude:search" content="QCM blanc de révision Windows Server et Active Directory en français, 30 questions sur le cours et le TP. Mode entraînement avec corrigé immédiat ou DS blanc chronométré avec points négatifs. Style terminal sombre.">
+<meta name="claude:search" content="QCM blanc de révision Windows Server (R303) et Active Directory en français, questions sur le cours, le TD et le TP. Mode entraînement avec corrigé immédiat ou DS blanc chronométré avec points négatifs. Style terminal sombre.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* une console centrée : invite, question, réponses */
@@ -28,7 +28,7 @@ button:hover:not(:disabled){border-color:var(--accent)}button:focus-visible{outl
 </style>
 <main>
 <h1><span>PS&gt;</span> QCM Windows Server</h1>
-<p class="dim">Cours + TP · BUT 2 R&amp;T · +1 bonne réponse, −0,5 mauvaise, 0 si passée</p>
+<p class="dim">R303 · Cours + TD + TP · BUT 2 R&amp;T · +1 bonne réponse, −0,5 mauvaise, 0 si passée</p>
 <div id="app"></div>
 </main>
 <script>
@@ -63,7 +63,39 @@ const Q=[
 ["Droits","Sous NTFS d'un partage, une ligne affiche S-1-5-21-… à la place d'un nom. Cause la plus probable ?","Le compte concerné a été supprimé","Le compte a changé de mot de passe","L'héritage a été désactivé","Le compte a été renommé","Le SID ne peut plus être traduit en nom. Un renommage conserve le SID."],
 ["Installation","Dans une installation de Windows, que contient boot.wim ?","L'environnement de préinstallation WinPE","L'image de Windows à installer","Le fichier de réponses","La partition EFI","install.wim contient l'image de Windows et il est plus volumineux."],
 ["Installation","Quel nom doit porter le fichier de réponses placé à la racine de l'ISO ?","autounattend.xml","answers.xml","boot.xml","oobe.ini","Windows Setup le détecte automatiquement sous ce nom."],
-["Installation","Après l'installation automatisée, Windows s'arrête sur l'écran de premier démarrage. Quelle phase compléter ?","oobeSystem","windowsPE","generalize","offlineServicing","L'OOBE (Out Of Box Experience) est cette interface de premier démarrage."]
+["Installation","Après l'installation automatisée, Windows s'arrête sur l'écran de premier démarrage. Quelle phase compléter ?","oobeSystem","windowsPE","generalize","offlineServicing","L'OOBE (Out Of Box Experience) est cette interface de premier démarrage."],
+["TD","La DRH achète un logiciel avec couplage LDAP. Quelle base saisir pour interroger l'OU People (sous l'OU MyCovoit) du domaine mycovoit.local ?","ou=People,ou=MyCovoit,dc=mycovoit,dc=local","ou=People ou=MyCovoit dc=mycovoit dc=local","cn=People,ou=MyCovoit,dc=mycovoit,ou=local","dc=local,dc=mycovoit,ou=MyCovoit,ou=People","Du plus précis au plus général, séparé par des virgules : ou puis dc."],
+["TD","Partage de Mme Crucci : Utilisateurs du domaine en contrôle total. NTFS : héritage désactivé, Crucci en lecture seule. Peut-elle écrire ?","Non, ses droits NTFS ne donnent que la lecture","Non, les permissions de partage l'en empêchent","Oui, les utilisateurs du domaine ont le contrôle total","Oui, car l'héritage est désactivé","Via le réseau, le plus restrictif gagne."],
+["TD","Comment supprimer complètement un profil itinérant ?","Supprimer le profil sur le PC (gestion des profils) et le répertoire sur le serveur","Supprimer seulement le dossier dans C:\\Users du poste","Supprimer seulement le profil depuis le panneau de configuration","Supprimer le compte AD et le répertoire sur le serveur","Il faut retirer la copie locale et la copie serveur. Le compte AD reste."],
+["TD","Une GPO de mots de passe est dans « Configuration utilisateur » et liée à l'OU ComputerMyCovoit. Résultat ?","Ça ne fonctionne pas","Ça fonctionne sur les machines de cette OU","Ça fonctionne sur toutes les machines","Ça fonctionne seulement hors de cette OU","La configuration utilisateur ne s'applique pas à des ordinateurs, et la politique de mots de passe est un paramètre ordinateur au niveau du domaine."],
+["TD","NorthWind : 250 salariés au siège, 25 dans une succursale reliée par une liaison lente et peu fiable. Que placer dans la succursale ?","Un contrôleur de domaine en lecture seule (RODC) dans un site AD dédié","Une deuxième forêt","Rien, tout s'authentifie au siège","Un domaine enfant par service","Le RODC permet l'authentification locale même si la liaison tombe."],
+["TD","Contoso : un bureau, 20 employés, un service, un seul administrateur. Quelle structure logique ?","Une forêt avec un seul domaine","Une forêt avec un domaine par employé","Deux forêts avec une approbation","Un domaine racine et deux domaines enfants","La structure la plus simple suffit."],
+["TD","Gestion (dossier sur Host). NTFS : Mohamed contrôle total, TS lecture, Responsables écriture, Ventes modification. Partage : TS lecture, Mohamed aucun accès. Droits de Samira (TS, Responsables) en local ?","Lecture et écriture","Lecture seule","Contrôle total","Aucun accès","En local, seuls les droits NTFS comptent et ils se cumulent entre groupes."],
+["TD","Même dossier Gestion. Droits de Samira via le réseau ?","Lecture","Lecture et écriture","Modification","Aucun accès","Le partage TS est en lecture : c'est le plus restrictif."],
+["TD","Même dossier Gestion. Droits de Mohamed (contrôle total NTFS, aucun accès au partage) via le réseau ?","Aucun accès","Contrôle total","Lecture","Modification","Un accès refusé au partage bloque tout via le réseau."],
+["TD","Quelle commande permet d'accéder au dossier Gestion de l'ordinateur Host sur le lecteur Z: ?","net use Z: \\\\Host\\Gestion","net share Z: \\\\Host\\Gestion","net use Z: //Gestion/Host","map Z: Host:Gestion","net use monte un chemin UNC sur une lettre."],
+["TD","Vous désactivez l'héritage sans convertir les permissions héritées. Que se passe-t-il ?","Les permissions héritées sont supprimées, les explicites restent","Toutes les permissions sont supprimées","Les héritées deviennent explicites","Rien ne change","Convertir les garderait en explicite."],
+["TD","Infrastructure : informatique a Modify et Write, logistique a Read & execute. Un nouveau technicien est ajouté au groupe logistique. Peut-il écrire ?","Non, le groupe logistique n'a que la lecture","Oui, tous les techniciens écrivent","Oui, grâce à CREATOR OWNER","Non, aucun groupe ne peut écrire","CREATOR OWNER ne concerne que ce qu'on a soi-même créé."],
+["TD","Comment éviter de voir des SID orphelins dans les permissions ?","Donner les droits à des groupes plutôt qu'à des utilisateurs","Désactiver l'héritage","Renommer les comptes avant de partir","Utiliser seulement les droits de partage","Quand un utilisateur est supprimé, le groupe reste."],
+["TD","Une GPO lance installthunderbird.ps1 à l'ouverture de session (configuration utilisateur). Liée à une OU d'utilisateurs ordinaires, installe-t-elle Thunderbird ?","Non, le script s'exécute avec les droits de l'utilisateur","Oui, à chaque ouverture de session","Oui, au démarrage du PC","Non, PowerShell est impossible dans une GPO","Installer un logiciel demande des droits administrateur."],
+["TD","Vous placez un .ps1 dans le script de démarrage, onglet « Scripts », et il ne s'exécute pas. Correction ?","L'ajouter dans l'onglet « PowerShell Scripts »","Le déplacer en configuration utilisateur","Le renommer en .msi","Lier la GPO à l'OU des utilisateurs","Les scripts PowerShell ont leur propre onglet."],
+["TD","Quels deux outils permettent de vérifier qu'un nouveau contrôleur de domaine a été ajouté ?","Utilisateurs et ordinateurs AD, et la console DNS","Le Panneau de configuration et l'écran de connexion","Gestion des disques et Sauvegarde Windows","ldp.exe et l'Observateur de performances","Le DC apparaît dans l'OU Domain Controllers et publie ses enregistrements DNS."],
+["TD","Vous voulez donner des droits sur un partage à tous les utilisateurs d'un bâtiment. Quel objet créer ?","Un groupe de sécurité global","Une unité d'organisation","Un groupe de distribution","Un site AD","Les droits se donnent à un groupe de sécurité."],
+["TD","Vous devez installer 300 serveurs IIS. Quelle installation choisir ?","Server Core","Expérience utilisateur","Windows 10 Entreprise","Un serveur avec toutes les fonctionnalités","Plus léger, moins de mises à jour, moins exposé."],
+["TD","Quel est l'intérêt d'un paquet MSI ?","Déployer une application de façon automatisée et centralisée","Servir de modèle de machine virtuelle","Sauvegarder l'annuaire","Chiffrer les partages","Un MSI se déploie par GPO."],
+["Vrai / Faux","Vrai ou faux : un contrôleur de domaine ne fonctionne que tout seul.","Faux","Vrai","","","On en met souvent deux pour la redondance."],
+["Vrai / Faux","Vrai ou faux : le DN se lit de haut en bas, de la racine vers l'objet.","Faux","Vrai","","","Il s'écrit de l'objet vers la racine."],
+["Vrai / Faux","Vrai ou faux : l'onglet Sécurité configure les droits de partage.","Faux","Vrai","","","Sécurité = NTFS. Partage = droits de partage."],
+["Vrai / Faux","Vrai ou faux : NTFS est un système de fichiers.","Vrai","Faux","","","SMB est le protocole de partage."],
+["Texte à trous","La réplication des données entre contrôleurs de domaine se fait par …","RPC","SMTP","DHCP","NetBIOS","La réplication AD utilise RPC. Le SYSVOL est répliqué par DFSR."],
+["Texte à trous","… est le protocole qui permet de mettre en place des partages réseau.","SMB","NTFS","LDAP","DNS","NTFS est le système de fichiers."],
+["TD","DFS eurecom.fr : espace « shares », serveurs d'espace de noms AD1 et AD2. Quel chemin le client utilise-t-il pour atteindre le partage 5, hébergé sur Serveur1 ?","\\\\eurecom.fr\\shares\\partage5","\\\\AD1\\Serveur1\\partage5 uniquement","\\\\shares\\eurecom.fr\\partage5","\\\\partage5\\shares\\eurecom.fr","Le chemin de l'espace de noms cache le serveur réel."],
+["TP","user1 n'a que « Liste du contenu » (NTFS) sur son Homes. Vous lui donnez le contrôle total NTFS. Peut-il créer un document dans Z: ?","Oui, le partage autorisait déjà les utilisateurs du domaine","Non, il faut aussi un profil itinérant","Non, seul un administrateur peut écrire","Oui, mais seulement en local sur le serveur","Les deux couches autorisent maintenant l'écriture."],
+["TP","Quel attribut LDAP contient le chemin du répertoire personnel (Homes) ?","homeDirectory","profilePath","sAMAccountName","distinguishedName","profilePath contient le chemin du profil itinérant."],
+["TP","Quelle commande ouvre une session PowerShell à distance sur le serveur de fichiers ?","Enter-PSSession -ComputerName rtXserverfile","Enable-PSRemoting -ComputerName rtXserverfile","net use rtXserverfile","Get-ADComputer rtXserverfile","Enable-PSRemoting s'exécute d'abord sur le serveur à administrer."],
+["TP","Quel rôle ne faut-il PAS installer sur le serveur AD pendant la partie DFS du TP ?","Le rôle DFS Namespace (seulement l'outil DFS Management)","Le rôle AD DS","Le rôle DNS","La console de gestion DFS","Les rôles DFS vont sur le serveur de fichiers."],
+["TP","Où trouve-t-on la partie utile d'une GPO (Group Policy Template) ?","Dans le SYSVOL, dossier Policies","Dans le partage NETLOGON","Dans C:\\Profiles","Dans le DNS","Le Group Policy Container est dans l'AD, le Template dans le SYSVOL."],
+["TP","Quel paramètre du TP règle le cas où le réseau démarre trop lentement pour appliquer les GPO (erreur 1130) ?","Toujours attendre le réseau au démarrage et à l'ouverture de session","Traitement par boucle de rappel","Redirection de dossiers","Masquer le dernier utilisateur","La GPO attend alors que le réseau soit prêt."]
 ];
 const app=document.getElementById('app');
 let S,timer;
@@ -74,12 +106,12 @@ function btn(text,cls,fn){const b=el('button',cls,text);b.type='button';b.onclic
 function home(){
   clearInterval(timer);app.replaceChildren();
   const r=el('div','row');
-  r.append(btn('Entraînement · 30 questions','go',()=>start(false)),btn('DS blanc · 20 questions, 20 min','',()=>start(true)));
+  r.append(btn(`Entraînement · ${Q.length} questions`,'go',()=>start(false)),btn('Style TD & TP','go',()=>start(false,q=>['TD','TP','Vrai / Faux','Texte à trous'].includes(q[0]))),btn('DS blanc · 20 questions, 20 min','',()=>start(true)));
   app.append(el('p','','Choisis un mode. Entraînement : corrigé après chaque réponse. DS blanc : questions tirées au hasard, pas de retour en arrière, corrigé à la fin.'),r);
 }
-function start(exam){
+function start(exam,filtre){
   clearInterval(timer);
-  S={exam,list:mix(Q).slice(0,exam?20:Q.length),i:0,ans:[],end:Date.now()+20*60e3};
+  S={exam,filtre,list:mix(filtre?Q.filter(filtre):Q).slice(0,exam?20:Q.length),i:0,ans:[],end:Date.now()+20*60e3};
   show();
   if(exam)timer=setInterval(()=>{const c=document.getElementById('clock');if(Date.now()>=S.end)finish();else if(c)c.textContent=clock()},500);
 }
@@ -94,7 +126,7 @@ function show(){
   const track=el('div','track'),fill=el('i');fill.style.width=S.i/S.list.length*100+'%';track.append(fill);
   app.append(bar,track,el('p','q',q[1]));
   const box=el('div'),acts=el('div','row');
-  mix(q.slice(2,6)).forEach((o,k)=>{
+  mix(q.slice(2,6).filter(Boolean)).forEach((o,k)=>{
     const b=btn('','opt',()=>{
       S.ans[S.i]=o;
       if(S.exam)return next();
@@ -115,7 +147,7 @@ function finish(){
   const n=S.list.length,p=points();
   app.append(el('p','score',`${num(p)} / ${n}`),el('p','dim',`soit ${num(Math.max(0,Math.round(p/n*200)/10))} / 20`));
   const wrong=S.list.map((q,i)=>[q,S.ans[i]]).filter(([q,a])=>a!==q[2]);
-  const r=el('div','row');r.append(btn('Recommencer','go',()=>start(S.exam)));
+  const r=el('div','row');r.append(btn('Recommencer','go',()=>start(S.exam,S.filtre)));
   if(wrong.length)r.append(btn(`Revoir mes ${wrong.length} erreurs et oublis`,'',()=>{S={exam:false,list:mix(wrong.map(w=>w[0])),i:0,ans:[]};show()}));
   r.append(btn('Menu','',home));app.append(r);
   wrong.forEach(([q,a])=>{const w=el('div','why');w.append(el('p','',q[1]),el('p','bad',a==null?'Sans réponse':'Ta réponse : '+a),el('p','good','Bonne réponse : '+q[2]),el('p','dim',q[6]));app.append(w)});
